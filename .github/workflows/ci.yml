@@ -1,0 +1,74 @@
+# Builds Latimer and runs its tests and gates on every push. Set up by Claude.
+name: Build & Test
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+jobs:
+  linux:
+    name: Linux x86-64, ${{ matrix.cc }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install NASM
+        run: sudo apt-get update && sudo apt-get install -y nasm
+      - name: Build
+        run: make CC=${{ matrix.cc }} -j4
+      - name: Test
+        run: make CC=${{ matrix.cc }} test
+
+  linux-arm:
+    name: Linux aarch64, gcc
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: make -j4
+      - name: Test
+        run: make test
+
+  windows:
+    name: Windows x86-64, gcc
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          install: make mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-nasm
+      - name: Build
+        run: make -j4
+      - name: Test
+        run: make test
+
+  gates:
+    name: Rules, citations and encodings
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the assemblers the tables are checked against
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nasm llvm-18 spirv-tools \
+            binutils-aarch64-linux-gnu binutils-riscv64-linux-gnu \
+            binutils-s390x-linux-gnu
+      - name: Build
+        run: make -j4 all trunner
+      - name: Rules and layers
+        run: make rules layers
+      - name: Citations and sources
+        run: make cites sources
+      - name: Generated files
+        run: make regen
+      - name: Encoding tables
+        run: LLVM_MC=llvm-mc-18 make assay

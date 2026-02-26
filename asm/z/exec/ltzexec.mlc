@@ -1,0 +1,206 @@
+*
+*  ltzexec.mlc  --  EXEC for the scalar z host, and a test that runs  
+*  it under z390 so a mainframe is not required to find out.          
+*                                                                     
+*  There are no mask registers on z, so a wave64 EXEC is a doubleword 
+*  and the whole thing is NG, LTGR and CGR. That is not a weakness of 
+*  the host, it is what scalar mode is: one lane at a time, and the   
+*  mask is bookkeeping rather than machine state.                     
+*                                                                     
+*  Internal convention, not the C one. R2 in, R3 out, R14 back. The   
+*  framing is z/OS linkage, see asm/z/mac/LTZENTR.MAC.                
+*                                                                     
+*  Every routine below is the same answer as asm/x86/lt_vexec.asm and 
+*  the tests are the same tests. If the two ever disagree then one    
+*  host is wrong and the IR is not, which is why it is written twice. 
+*                                                                     
+*  The macros come out of asm/z/mac, which is ours. Nothing here     
+*  reaches into z390's library, so this also assembles under HLASM.   
+*                                                                     
+*  z390's bash drivers are broken on Windows, bash/asmlg hands Java a 
+*  POSIX path for sysmac. Use bat/ASMLG.BAT with sysmac(+asm/z/mac).  
+*                                                                     
+*  (c) 2026 Zane Hambly.                                              
+*
+LTZEXEC  LTZENTR
+         LGHI  R8,0
+         LG    R2,ALLON
+         BAS   R14,LTESET
+         BAS   R14,LTEGET
+         CG    R3,ALLON
+         BE    T01A
+         LTZWTO 'ZEX01 all ones did not come back'
+         AHI   R8,1
+T01A     DS    0H
+         LG    R2,ALLOFF
+         BAS   R14,LTESET
+         BAS   R14,LTEGET
+         CG    R3,ALLOFF
+         BE    T01B
+         LTZWTO 'ZEX01 all zeros did not come back'
+         AHI   R8,1
+T01B     DS    0H
+         LG    R2,PATT
+         BAS   R14,LTESET
+         BAS   R14,LTEGET
+         CG    R3,PATT
+         BE    T02
+         LTZWTO 'ZEX01 the pattern did not come back'
+         AHI   R8,1
+T02      DS    0H
+         LG    R2,ALLON
+         BAS   R14,LTESET
+         LG    R2,LOWHALF
+         BAS   R14,LTEAND
+         BAS   R14,LTEGET
+         CG    R3,LOWHALF
+         BE    T02A
+         LTZWTO 'ZEX02 andexec did not narrow'
+         AHI   R8,1
+T02A     DS    0H
+         LG    R2,ALLON
+         BAS   R14,LTEAND
+         BAS   R14,LTEGET
+         CG    R3,LOWHALF
+         BE    T03
+         LTZWTO 'ZEX02 andexec widened, which it may not'
+         AHI   R8,1
+T03      DS    0H
+         LG    R2,LOWHALF
+         BAS   R14,LTESET
+         LG    R2,ALLON
+         BAS   R14,LTBALL
+         CG    R3,LOWHALF
+         BE    T03A
+         LTZWTO 'ZEX03 ballot did not mask by exec'
+         AHI   R8,1
+T03A     DS    0H
+         LG    R2,HIHALF
+         BAS   R14,LTBALL
+         CG    R3,ALLOFF
+         BE    T04
+         LTZWTO 'ZEX03 an off lane voted'
+         AHI   R8,1
+T04      DS    0H
+         LG    R2,LOW16
+         BAS   R14,LTESET
+         LG    R2,ONE
+         BAS   R14,LTVANY
+         CGHI  R3,1
+         BE    T04A
+         LTZWTO 'ZEX04 vany missed an active lane'
+         AHI   R8,1
+T04A     DS    0H
+         LG    R2,LOW16
+         BAS   R14,LTVALL
+         CGHI  R3,1
+         BE    T04B
+         LTZWTO 'ZEX04 vall said no to every active lane'
+         AHI   R8,1
+T04B     DS    0H
+         LG    R2,ALLOFF
+         BAS   R14,LTESET
+         LG    R2,ALLON
+         BAS   R14,LTVANY
+         CGHI  R3,0
+         BE    T04C
+         LTZWTO 'ZEX04 vany voted with no lanes on'
+         AHI   R8,1
+T04C     DS    0H
+         LG    R2,ALLOFF
+         BAS   R14,LTVALL
+         CGHI  R3,1
+         BE    DONE
+         LTZWTO 'ZEX04 vall is not vacuously true'
+         AHI   R8,1
+DONE     DS    0H
+         LTR   R8,R8
+         BNZ   BAD
+         LTZWTO 'z exec: all four pass'
+         B     OUT
+BAD      DS    0H
+         LTZWTO 'z exec: FAILURES ABOVE'
+OUT      DS    0H
+         LTZEXIT
+*=====================================================================*
+*  LTEGET  --  EXEC as one doubleword.  out R3                        *
+*=====================================================================*
+LTEGET   DS    0H
+         LG    R3,EXEC
+         BR    R14
+*=====================================================================*
+*  LTESET  --  replace EXEC outright.  in R2                          *
+*                                                                     *
+*  popexec and nothing else. It does not AND and it does not check    *
+*  that the new mask is a subset, it replaces. Widening is legal here *
+*  because the only caller is a pop restoring a mask we saved.        *
+*=====================================================================*
+LTESET   DS    0H
+         STG   R2,EXEC
+         BR    R14
+*=====================================================================*
+*  LTEAND  --  narrow EXEC by a predicate.  in R2                     *
+*                                                                     *
+*  andexec, which can only turn lanes off. A lane already off stays   *
+*  off whatever the predicate says, and that falls out of AND being   *
+*  AND rather than out of anything written here.                      *
+*=====================================================================*
+LTEAND   DS    0H
+         LG    R3,EXEC
+         NGR   R3,R2
+         STG   R3,EXEC
+         BR    R14
+*=====================================================================*
+*  LTBALL  --  which active lanes said yes.  in R2, out R3            *
+*                                                                     *
+*  The AND is the whole question. An off lane contributes a nought    *
+*  rather than whatever it last held, which is what AMD does. This is *
+*  written down as open in spec/ir/ops.spec, so if it settles the     *
+*  other way this line moves and so does the x86 one.                 *
+*=====================================================================*
+LTBALL   DS    0H
+         LG    R3,EXEC
+         NGR   R3,R2
+         BR    R14
+*=====================================================================*
+*  LTVANY  --  did any active lane say yes.  in R2, out R3 as 0 or 1  *
+*=====================================================================*
+LTVANY   DS    0H
+         LG    R3,EXEC
+         NGR   R3,R2
+         LTGR  R3,R3
+         BZ    VANY0
+         LGHI  R3,1
+         BR    R14
+VANY0    DS    0H
+         LGHI  R3,0
+         BR    R14
+*=====================================================================*
+*  LTVALL  --  did every active lane say yes.  in R2, out R3 as 0/1   *
+*                                                                     *
+*  Every active lane, not every lane. With no lanes on this answers   *
+*  yes, which is the vacuous truth and what a wave machine does. If   *
+*  that ever looks like a bug it is not, and this note is why.        *
+*=====================================================================*
+LTVALL   DS    0H
+         LG    R4,EXEC
+         LGR   R3,R4
+         NGR   R3,R2
+         CGR   R3,R4
+         BE    VALL1
+         LGHI  R3,0
+         BR    R14
+VALL1    DS    0H
+         LGHI  R3,1
+         BR    R14
+         LTZREGS
+         LTORG
+EXEC     DS    D
+ALLON    DC    XL8'FFFFFFFFFFFFFFFF'
+ALLOFF   DC    XL8'0000000000000000'
+PATT     DC    XL8'0123456789ABCDEF'
+LOWHALF  DC    XL8'00000000FFFFFFFF'
+HIHALF   DC    XL8'FFFFFFFF00000000'
+LOW16    DC    XL8'000000000000FFFF'
+ONE      DC    XL8'0000000000000001'
+         END

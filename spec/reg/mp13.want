@@ -1,0 +1,21 @@
+# mp 13.0.0: the PSP mailbox psp_v13_0.c and amdgpu_discovery.c poll. The
+# model has no PSP, so every one of these refuses by name.
+block   mp0 13 0 0
+offset  include/asic_reg/mp/mp_13_0_0_offset.h
+mask    include/asic_reg/mp/mp_13_0_0_sh_mask.h
+
+w MP0_SMN_C2PMSG_33
+w MP0_SMN_C2PMSG_35
+w MP0_SMN_C2PMSG_36
+w MP0_SMN_C2PMSG_58
+w MP0_SMN_C2PMSG_64
+w MP0_SMN_C2PMSG_67
+w MP0_SMN_C2PMSG_69
+w MP0_SMN_C2PMSG_70
+w MP0_SMN_C2PMSG_71
+w MP0_SMN_C2PMSG_73
+w MP0_SMN_C2PMSG_81
+w MP0_SMN_C2PMSG_92
+w MP0_SMN_C2PMSG_101
+w MP0_SMN_C2PMSG_102
+w MP0_SMN_C2PMSG_103

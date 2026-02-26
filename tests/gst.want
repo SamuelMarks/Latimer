@@ -1,0 +1,21 @@
+# One kernel, vector_add, in three guest binaries, against every host back
+# end. tests/tgst.c builds the fifteen cells and gst12 fails when one of
+# them changes state. The guests are tests/tri_vadd.cubin, tri_vadd.ptx
+# and tri_vadd.hsaco, which are the same source compiled three ways, so a
+# cell that runs must reach the same sixteen answers as every other one.
+#
+# ran     it was emitted, it ran on silicon here, and it agreed.
+# emit    the back end emitted a kernel and there is no silicon here.
+# fe.NAME the front end refused; NAME is the record in spec/why/codes.spec.
+# be.NAME the back end refused.
+# wrong   it ran and disagreed, which is a bug and must never appear.
+#
+# This is the state on an x86-64 machine with a Vulkan device and an
+# NVIDIA card. gst12 skips rather than lies where one of those is absent.
+# The AMD column is gfx1100 and stays at emit until there is a card and an
+# HSA loader client to hand the code object to.
+#
+# guest  x86       a64       amd       spv       nv
+sass     ran       emit      emit      ran       ran
+ptx      ran       emit      emit      ran       ran
+gcn      ran       emit      emit      ran       ran

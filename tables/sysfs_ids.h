@@ -1,0 +1,96 @@
+/* Generated from spec/kfd by gen/ltgen.ml. Do not edit. */
+/* Offsets, so a packet is read as bytes and never as a struct. */
+
+#ifndef LT_SYSFS_IDS_H
+#define LT_SYSFS_IDS_H
+
+#include <stdint.h>
+
+
+
+
+#define LT_SF_CAP_HOT_PLUGGABLE            1u
+#define LT_SF_CAP_ATS_PRESENT              2u
+#define LT_SF_CAP_SHARED_WITH_GRAPHICS     4u
+#define LT_SF_CAP_QUEUE_SIZE_POW2          8u
+#define LT_SF_CAP_QUEUE_SIZE_32BIT        16u
+#define LT_SF_CAP_QUEUE_IDLE_EVENT        32u
+#define LT_SF_CAP_VA_LIMIT                64u
+#define LT_SF_CAP_WATCH_POINTS_SUPPORTED   128u
+#define LT_SF_CAP_WATCH_POINTS_TOTALBITS_MASK  3840u
+#define LT_SF_CAP_WATCH_POINTS_TOTALBITS_SHIFT     8u
+#define LT_SF_CAP_DOORBELL_TYPE_TOTALBITS_MASK 12288u
+#define LT_SF_CAP_DOORBELL_TYPE_TOTALBITS_SHIFT    12u
+#define LT_SF_CAP_DOORBELL_TYPE_PRE_1_0     0u
+#define LT_SF_CAP_DOORBELL_TYPE_1_0        1u
+#define LT_SF_CAP_DOORBELL_TYPE_2_0        2u
+#define LT_SF_CAP_AQL_QUEUE_DOUBLE_MAP 16384u
+#define LT_SF_CAP_TRAP_DEBUG_SUPPORT   32768u
+#define LT_SF_CAP_TRAP_DEBUG_WAVE_LAUNCH_TRAP_OVERRIDE_SUPPORTED 65536u
+#define LT_SF_CAP_TRAP_DEBUG_WAVE_LAUNCH_MODE_SUPPORTED 131072u
+#define LT_SF_CAP_TRAP_DEBUG_PRECISE_MEMORY_OPERATIONS_SUPPORTED 262144u
+#define LT_SF_CAP_RESERVED_WAS_SRAM_EDCSUPPORTED 524288u
+#define LT_SF_CAP_MEM_EDCSUPPORTED     1048576u
+#define LT_SF_CAP_RASEVENTNOTIFY       2097152u
+#define LT_SF_CAP_ASIC_REVISION_MASK   62914560u
+#define LT_SF_CAP_ASIC_REVISION_SHIFT     22u
+#define LT_SF_CAP_SRAM_EDCSUPPORTED    67108864u
+#define LT_SF_CAP_SVMAPI_SUPPORTED     134217728u
+#define LT_SF_CAP_FLAGS_COHERENTHOSTACCESS 268435456u
+#define LT_SF_CAP_TRAP_DEBUG_FIRMWARE_SUPPORTED 536870912u
+#define LT_SF_CAP_RESERVED             3759112192u
+#define LT_SF_DBG_WATCH_ADDR_MASK_LO_BIT_MASK    15u
+#define LT_SF_DBG_WATCH_ADDR_MASK_LO_BIT_SHIFT     0u
+#define LT_SF_DBG_WATCH_ADDR_MASK_HI_BIT_MASK  1008u
+#define LT_SF_DBG_WATCH_ADDR_MASK_HI_BIT_SHIFT     4u
+#define LT_SF_DBG_DISPATCH_INFO_ALWAYS_VALID  1024u
+#define LT_SF_DBG_WATCHPOINTS_EXCLUSIVE  2048u
+#define LT_SF_MEM_HEAP_TYPE_SYSTEM         0u
+#define LT_SF_MEM_HEAP_TYPE_FB_PUBLIC      1u
+#define LT_SF_MEM_HEAP_TYPE_FB_PRIVATE     2u
+#define LT_SF_MEM_HEAP_TYPE_GPU_GDS        3u
+#define LT_SF_MEM_HEAP_TYPE_GPU_LDS        4u
+#define LT_SF_MEM_HEAP_TYPE_GPU_SCRATCH     5u
+#define LT_SF_MEM_FLAGS_HOT_PLUGGABLE      1u
+#define LT_SF_MEM_FLAGS_NON_VOLATILE       2u
+#define LT_SF_MEM_FLAGS_RESERVED       4294967292u
+#define LT_SF_CACHE_TYPE_DATA              1u
+#define LT_SF_CACHE_TYPE_INSTRUCTION       2u
+#define LT_SF_CACHE_TYPE_CPU               4u
+#define LT_SF_CACHE_TYPE_HSACU             8u
+#define LT_SF_CACHE_TYPE_RESERVED      4294967280u
+#define LT_SF_IOLINK_TYPE_UNDEFINED        0u
+#define LT_SF_IOLINK_TYPE_HYPERTRANSPORT     1u
+#define LT_SF_IOLINK_TYPE_PCIEXPRESS       2u
+#define LT_SF_IOLINK_TYPE_AMBA             3u
+#define LT_SF_IOLINK_TYPE_MIPI             4u
+#define LT_SF_IOLINK_TYPE_QPI_1_1          5u
+#define LT_SF_IOLINK_TYPE_RESERVED1        6u
+#define LT_SF_IOLINK_TYPE_RESERVED2        7u
+#define LT_SF_IOLINK_TYPE_RAPID_IO         8u
+#define LT_SF_IOLINK_TYPE_INFINIBAND       9u
+#define LT_SF_IOLINK_TYPE_RESERVED3       10u
+#define LT_SF_IOLINK_TYPE_XGMI            11u
+#define LT_SF_IOLINK_TYPE_XGOP            12u
+#define LT_SF_IOLINK_TYPE_GZ              13u
+#define LT_SF_IOLINK_TYPE_ETHERNET_RDMA    14u
+#define LT_SF_IOLINK_TYPE_RDMA_OTHER      15u
+#define LT_SF_IOLINK_TYPE_OTHER           16u
+#define LT_SF_IOLINK_FLAGS_ENABLED         1u
+#define LT_SF_IOLINK_FLAGS_NON_COHERENT     2u
+#define LT_SF_IOLINK_FLAGS_NO_ATOMICS_32_BIT     4u
+#define LT_SF_IOLINK_FLAGS_NO_ATOMICS_64_BIT     8u
+#define LT_SF_IOLINK_FLAGS_NO_PEER_TO_PEER_DMA    16u
+#define LT_SF_IOLINK_FLAGS_RESERVED    4294967264u
+
+extern const char *const lt_sf_src;
+
+typedef struct {
+    const char *name;
+    uint64_t    val;
+} lt_sf_cst_t;
+
+extern const lt_sf_cst_t lt_sf_cst[];
+extern const uint32_t lt_sf_cstn;
+
+#endif

@@ -1,0 +1,43 @@
+// lt_dsacc.amd — what bit 25 does to a DS instruction on CDNA, hand written.
+//
+// Setting bit 25 of ds_add_u32 makes llvm-mc print the data operand as a0
+// instead of v0 on gfx90a and gfx942, and changes nothing on gfx900. So on
+// CDNA it picks the register file, and spec/gcn/ds.spec now calls it acc.
+//
+// What a disassembler prints isn't what the hardware does, and two things
+// are open. Does it pick the file for data0 only, or vdst too? ds_read_b32's
+// printed form can't say, as its destination is the only operand. And does
+// an out of range AGPR index fault or wrap? Nothing on paper says.
+//
+// Put a known value in an AGPR, ds_add_u32 with the bit set, read LDS back
+// with it clear. If the sum carries the AGPR's value, the bit picks data0.
+// ds_read_b32 then asks the destination side on its own. `bits 25=1` writes
+// the bit raw, since the acc field is exactly what's in question.
+//
+//   v0  LDS byte address, zero
+//   v1  the addend as a VGPR, 1
+//   a0  the addend as an AGPR, different from v1. The rig writes it, as
+//       v_accvgpr_write_b32 is VOP3 and this file sticks to three formats
+//   v2  what came back
+//
+// Never dispatched, there's no AMD card on this desk.
+
+.target gfx942
+
+v_mov_b32_e32 vdst=0x0 src0=0
+v_mov_b32_e32 vdst=0x1 src0=1
+
+// The control: data0 from the VGPR file, the bit clear.
+ds_add_u32 vdst=0x0 data1=0x0 data0=0x1 addr=0x0 acc=0x0 gds=0x0 offset1=0x0 offset0=0x0
+
+// The same instruction with bit 25 written raw.
+ds_add_u32 vdst=0x0 data1=0x0 data0=0x1 addr=0x0 acc=0x0 gds=0x0 offset1=0x0 offset0=0x0 bits 25=1
+s_waitcnt simm=0xc07f
+
+// Read back with the bit clear, then again with it set, so the destination
+// side of the question is asked on its own.
+ds_read_b32 vdst=0x2 data1=0x0 data0=0x0 addr=0x0 acc=0x0 gds=0x0 offset1=0x0 offset0=0x0
+ds_read_b32 vdst=0x2 data1=0x0 data0=0x0 addr=0x0 acc=0x0 gds=0x0 offset1=0x0 offset0=0x0 bits 25=1
+s_waitcnt simm=0xc07f
+
+s_endpgm simm=0x0

@@ -1,0 +1,24 @@
+# Load buffering with true dependencies. Each thread reads one location and
+# copies what it saw into the other. Both reads answering one would be a value
+# that justified itself, which is what No Thin Air forbids. PTX names this test
+# beside that axiom.
+
+isa     mm
+format  litmus
+source  latimer
+
+test    lb
+place   samewave samegroup crossgroup
+
+loc     x  global
+loc     y  global
+init    x  0
+init    y  0
+
+p0      ld  r0, x    relaxed agent
+p0      st  y, r0    relaxed agent
+
+p1      ld  r1, y    relaxed agent
+p1      st  x, r1    relaxed agent
+
+exists  p0:r0 = 1 and p1:r1 = 1

@@ -1,0 +1,89 @@
+# What tests/assay/x86.c must emit, in this order, stated here and not by
+# the emitter. Only the distinctive instruction of each operation is listed;
+# the loads and stores around it are noise.
+#
+# Operands are stated as well as the mnemonic, so a register or a width
+# going wrong fails here rather than passing as the right instruction. Intel
+# syntax, which is what llvm-mc prints under --output-asm-variant=1. An
+# objdump fallback compares the mnemonic only, since its operand spelling is
+# its own.
+push rbp
+push rbx
+push r14
+add r14, rax
+sub rax, rcx
+imul rax, rcx
+mul ecx
+imul ecx
+idiv ecx
+div ecx
+neg rax
+not rax
+and rax, rcx
+or rax, rcx
+xor rax, rcx
+shl rax, cl
+shr rax, cl
+sar rax, cl
+cmovg rax, rcx
+cmovb rax, rcx
+cmove rax, rcx
+setl al
+setb al
+ucomiss xmm0, xmm1
+setnp cl
+ucomisd xmm0, xmm1
+addss xmm0, xmm1
+addsd xmm0, xmm1
+subss xmm0, xmm1
+mulss xmm0, xmm1
+divsd xmm0, xmm1
+minss xmm0, xmm1
+maxss xmm0, xmm1
+sqrtsd xmm0, xmm0
+xorps xmm0, xmm1
+andps xmm0, xmm1
+divss xmm0, xmm1
+vfmadd213ss xmm0, xmm1, xmm2
+cvtss2sd xmm0, xmm0
+cvtsd2ss xmm0, xmm0
+cvtsi2ss xmm0, rax
+cvttsd2si rax, xmm0
+movzx eax, byte ptr [rcx]
+lock xadd dword ptr [rcx], eax
+xchg dword ptr [rcx], eax
+lock cmpxchg dword ptr [rcx], edx
+lock cmpxchg dword ptr [rcx], edx
+popcnt rax, rax
+bsr rcx, rax
+bswap rax
+roundss xmm0, xmm1, 1
+roundss xmm0, xmm1, 2
+roundss xmm0, xmm1, 3
+movaps xmm3, xmm0
+andps xmm2, xmm3
+cmpltss xmm1, xmm2
+andps xmm2, xmm0
+andps xmm2, xmm1
+andnps xmm1, xmm0
+orps xmm1, xmm2
+call rax
+vcvtph2ps xmm0, xmm0
+addss xmm0, xmm1
+vcvtps2ph xmm0, xmm0, 0
+shl eax, 16
+mulss xmm0, xmm1
+shr ecx, 16
+ucomiss xmm0, xmm1
+setb al
+xor eax, 32768
+cmovb eax, ecx
+vcvtph2ps xmm0, xmm0
+vcvtps2ph xmm0, xmm0, 0
+jmp 16
+jne 0
+lea rsp, [rbp - 16]
+pop r14
+pop rbx
+pop rbp
+ret

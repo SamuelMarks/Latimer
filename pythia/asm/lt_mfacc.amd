@@ -1,0 +1,52 @@
+// lt_mfacc.amd — what acc_cd does to an MFMA on CDNA3, hand written.
+//
+// Bit 15 of a VOP3P-MAI word makes llvm-mc print both the accumulator source
+// and the destination as a[n]. Does the hardware tie them together, or is
+// that just llvm-mc? It matters because a kernel summing in AGPRs and handing
+// the result to VGPRs pays a v_accvgpr_read_b32 per element if they're tied.
+//
+// v_mfma_f32_4x4x1_16b_f32 with zero matrix sources is D = C, a plain copy.
+// a[0:3] holds 1.0f and v[0:3] holds 2.0f. If the bit covers both, the AGPRs
+// get the result and the VGPRs stay put. If it's only the destination,
+// v[0:3] takes the AGPR value. The second copy writes bit 15 raw, since the
+// acccd field is half of what's being asked. v4 and v5 are what the rig
+// reads back, nothing here touches memory.
+//
+// Never dispatched, there's no AMD card on this desk. llvm-mc agrees on the
+// bytes and that's all.
+
+.target gfx942
+
+// The matrix sources, zero, so D = C exactly.
+v_mov_b32_e32 vdst=0x0 src0=0
+v_mov_b32_e32 vdst=0x1 src0=0
+
+// 1.0f into the accumulator. src1 and src2 aren't read, but every named
+// field has to be stated.
+v_accvgpr_write_b32 neglo=0x0 opselh=0x0 src2=0x0 src1=0x0 src0=242 clamp=0x0 opselh2=0x0 opsel=0x0 neghi=0x0 vdst=0x0
+v_accvgpr_write_b32 neglo=0x0 opselh=0x0 src2=0x0 src1=0x0 src0=242 clamp=0x0 opselh2=0x0 opsel=0x0 neghi=0x0 vdst=0x1
+v_accvgpr_write_b32 neglo=0x0 opselh=0x0 src2=0x0 src1=0x0 src0=242 clamp=0x0 opselh2=0x0 opsel=0x0 neghi=0x0 vdst=0x2
+v_accvgpr_write_b32 neglo=0x0 opselh=0x0 src2=0x0 src1=0x0 src0=242 clamp=0x0 opselh2=0x0 opsel=0x0 neghi=0x0 vdst=0x3
+
+// 2.0f into the same four indices in the vector file.
+v_mov_b32_e32 vdst=0x0 src0=248
+v_mov_b32_e32 vdst=0x1 src0=248
+v_mov_b32_e32 vdst=0x2 src0=248
+v_mov_b32_e32 vdst=0x3 src0=248
+
+// The copy, accumulator and destination both named as AGPRs by the field.
+v_mfma_f32_4x4x1_16b_f32 blgp=0x0 acc=0x0 src2=0x100 src1=v1 src0=v0 acccd=0x1 abid=0x0 cbsz=0x0 vdst=0x0
+
+// The same copy with the bit written raw, so the field is not in the path.
+v_mfma_f32_4x4x1_16b_f32 blgp=0x0 acc=0x0 src2=0x100 src1=v1 src0=v0 acccd=0x0 abid=0x0 cbsz=0x0 vdst=0x0 bits 15=1
+
+// The control, both operands in the vector file.
+v_mfma_f32_4x4x1_16b_f32 blgp=0x0 acc=0x0 src2=0x100 src1=v1 src0=v0 acccd=0x0 abid=0x0 cbsz=0x0 vdst=0x0
+
+s_nop simm=0x7
+
+// Copy the AGPRs out so the rig doesn't have to read that file itself.
+v_accvgpr_read_b32 neglo=0x0 opselh=0x0 src2=0x0 src1=0x0 src0=0x100 clamp=0x0 opselh2=0x0 opsel=0x0 neghi=0x0 vdst=0x4
+v_accvgpr_read_b32 neglo=0x0 opselh=0x0 src2=0x0 src1=0x0 src0=0x101 clamp=0x0 opselh2=0x0 opsel=0x0 neghi=0x0 vdst=0x5
+
+s_endpgm simm=0x0

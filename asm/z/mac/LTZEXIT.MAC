@@ -1,0 +1,14 @@
+         MACRO
+&NAME    LTZEXIT &RC=0
+.*  LTZEXIT -- the other half. Registers come back out of the wide
+.*  copy, so R14 is a whole 64 bit address. R13 last, since until
+.*  it is reloaded it is both the base and the way home.
+.*  RC= lands in R15. Clobbers R15.
+         AIF   ('&NAME' EQ '').NONAME
+&NAME    DS    0H
+.NONAME  ANOP
+         LMG   14,12,LTZ@G+8(13)   R14, R15 and R0 through R12
+         LG    13,LTZ@G(,13)       and R13 once nothing else needs it
+         LGHI  15,&RC
+         BR    14
+         MEND

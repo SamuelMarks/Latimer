@@ -1,0 +1,67 @@
+/* Generated from spec/reg by gen/ltgen.ml. Do not edit. */
+/* One row per register, in address order, so a refusal can say its name. */
+
+#include "reg_ih6.h"
+
+const lt_rgent_t lt_rg_ih[] = {
+    { 0x00000000u, 0x00000000u, 0u, "IH_VMID_0_LUT" },
+    { 0x00000001u, 0x00000000u, 0u, "IH_VMID_1_LUT" },
+    { 0x00000002u, 0x00000000u, 0u, "IH_VMID_2_LUT" },
+    { 0x00000003u, 0x00000000u, 0u, "IH_VMID_3_LUT" },
+    { 0x00000004u, 0x00000000u, 0u, "IH_VMID_4_LUT" },
+    { 0x00000005u, 0x00000000u, 0u, "IH_VMID_5_LUT" },
+    { 0x00000006u, 0x00000000u, 0u, "IH_VMID_6_LUT" },
+    { 0x00000007u, 0x00000000u, 0u, "IH_VMID_7_LUT" },
+    { 0x00000008u, 0x00000000u, 0u, "IH_VMID_8_LUT" },
+    { 0x00000009u, 0x00000000u, 0u, "IH_VMID_9_LUT" },
+    { 0x0000000Au, 0x00000000u, 0u, "IH_VMID_10_LUT" },
+    { 0x0000000Bu, 0x00000000u, 0u, "IH_VMID_11_LUT" },
+    { 0x0000000Cu, 0x00000000u, 0u, "IH_VMID_12_LUT" },
+    { 0x0000000Du, 0x00000000u, 0u, "IH_VMID_13_LUT" },
+    { 0x0000000Eu, 0x00000000u, 0u, "IH_VMID_14_LUT" },
+    { 0x0000000Fu, 0x00000000u, 0u, "IH_VMID_15_LUT" },
+    { 0x00000010u, 0x00000000u, 1u, "IH_VMID_0_LUT_MM" },
+    { 0x00000011u, 0x00000000u, 1u, "IH_VMID_1_LUT_MM" },
+    { 0x00000012u, 0x00000000u, 1u, "IH_VMID_2_LUT_MM" },
+    { 0x00000013u, 0x00000000u, 1u, "IH_VMID_3_LUT_MM" },
+    { 0x00000014u, 0x00000000u, 1u, "IH_VMID_4_LUT_MM" },
+    { 0x00000015u, 0x00000000u, 1u, "IH_VMID_5_LUT_MM" },
+    { 0x00000016u, 0x00000000u, 1u, "IH_VMID_6_LUT_MM" },
+    { 0x00000017u, 0x00000000u, 1u, "IH_VMID_7_LUT_MM" },
+    { 0x00000018u, 0x00000000u, 1u, "IH_VMID_8_LUT_MM" },
+    { 0x00000019u, 0x00000000u, 1u, "IH_VMID_9_LUT_MM" },
+    { 0x0000001Au, 0x00000000u, 1u, "IH_VMID_10_LUT_MM" },
+    { 0x0000001Bu, 0x00000000u, 1u, "IH_VMID_11_LUT_MM" },
+    { 0x0000001Cu, 0x00000000u, 1u, "IH_VMID_12_LUT_MM" },
+    { 0x0000001Du, 0x00000000u, 1u, "IH_VMID_13_LUT_MM" },
+    { 0x0000001Eu, 0x00000000u, 1u, "IH_VMID_14_LUT_MM" },
+    { 0x0000001Fu, 0x00000000u, 1u, "IH_VMID_15_LUT_MM" },
+    { 0x00000080u, 0x00000000u, 0u, "IH_RB_CNTL" },
+    { 0x00000081u, 0x00000000u, 0u, "IH_RB_BASE" },
+    { 0x00000082u, 0x00000000u, 0u, "IH_RB_BASE_HI" },
+    { 0x00000083u, 0x00000000u, 0u, "IH_RB_RPTR" },
+    { 0x00000084u, 0x00000000u, 0u, "IH_RB_WPTR" },
+    { 0x00000085u, 0x00000000u, 0u, "IH_RB_WPTR_ADDR_HI" },
+    { 0x00000086u, 0x00000000u, 0u, "IH_RB_WPTR_ADDR_LO" },
+    { 0x00000087u, 0x00000000u, 0u, "IH_DOORBELL_RPTR" },
+    { 0x0000008Cu, 0x00000000u, 1u, "IH_RB_CNTL_RING1" },
+    { 0x0000008Du, 0x00000000u, 1u, "IH_RB_BASE_RING1" },
+    { 0x0000008Eu, 0x00000000u, 1u, "IH_RB_BASE_HI_RING1" },
+    { 0x0000008Fu, 0x00000000u, 1u, "IH_RB_RPTR_RING1" },
+    { 0x00000090u, 0x00000000u, 1u, "IH_RB_WPTR_RING1" },
+    { 0x00000093u, 0x00000000u, 1u, "IH_DOORBELL_RPTR_RING1" },
+    { 0x000000C1u, 0x00000000u, 1u, "IH_CNTL2" },
+    { 0x000000D5u, 0x00000000u, 1u, "IH_INT_FLOOD_CNTL" },
+    { 0x000000DAu, 0x00000000u, 1u, "IH_STORM_CLIENT_LIST_CNTL" },
+    { 0x000000DBu, 0x00000000u, 1u, "IH_CLK_CTRL" },
+    { 0x000000E9u, 0x00000000u, 1u, "IH_MEM_POWER_CTRL" },
+    { 0x000000F1u, 0x00000000u, 1u, "IH_MSI_STORM_CTRL" },
+    { 0x00000185u, 0x00000000u, 1u, "IH_RING1_CLIENT_CFG_INDEX" },
+    { 0x00000186u, 0x00000000u, 1u, "IH_RING1_CLIENT_CFG_DATA" },
+    { 0x0000018Du, 0x00000000u, 1u, "IH_CHICKEN" },
+};
+
+const uint32_t lt_rg_ihn =
+    (uint32_t)(sizeof lt_rg_ih / sizeof lt_rg_ih[0]);
+
+const char *const lt_rg_ihsrc = "linux-osssys_6_0_0_offset.h+osssys_6_0_0_sh_mask.h@7d0a66e4bb9081d75c82ec4957c50034cb0ea449";

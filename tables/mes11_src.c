@@ -1,0 +1,61 @@
+/* Generated from spec/kfd by gen/ltgen.ml. Do not edit. */
+/* Where the layout came from, carried into the binary. */
+
+#include "mes11_ids.h"
+
+const char *const lt_me_src = "linux-mes_v11_api_def.h@7d0a66e4bb9081d75c82ec4957c50034cb0ea449";
+
+const lt_me_cst_t lt_me_cst[] = {
+    { "mes_sch_api_set_hw_rsrc", 0ull },
+    { "mes_sch_api_set_scheduling_config", 1ull },
+    { "mes_sch_api_add_queue", 2ull },
+    { "mes_sch_api_remove_queue", 3ull },
+    { "mes_sch_api_perform_yield", 4ull },
+    { "mes_sch_api_set_gang_priority_level", 5ull },
+    { "mes_sch_api_suspend", 6ull },
+    { "mes_sch_api_resume", 7ull },
+    { "mes_sch_api_reset", 8ull },
+    { "mes_sch_api_set_log_buffer", 9ull },
+    { "mes_sch_api_change_gang_prority", 10ull },
+    { "mes_sch_api_query_scheduler_status", 11ull },
+    { "mes_sch_api_program_gds", 12ull },
+    { "mes_sch_api_set_debug_vmid", 13ull },
+    { "mes_sch_api_misc", 14ull },
+    { "mes_sch_api_update_root_page_table", 15ull },
+    { "mes_sch_api_amd_log", 16ull },
+    { "mes_sch_api_set_hw_rsrc_1", 19ull },
+    { "mes_sch_api_max", 255ull },
+    { "mesapi_misc__write_reg", 0ull },
+    { "mesapi_misc__inv_gart", 1ull },
+    { "mesapi_misc__query_status", 2ull },
+    { "mesapi_misc__read_reg", 3ull },
+    { "mesapi_misc__wait_reg_mem", 4ull },
+    { "mesapi_misc__set_shader_debugger", 5ull },
+    { "mesapi_misc__notify_work_on_unmapped_queue", 6ull },
+    { "mesapi_misc__notify_to_unmap_processes", 7ull },
+    { "mesapi_misc__change_config", 8ull },
+    { "mesapi_misc__launch_cleaner_shader", 9ull },
+    { "mesapi_misc__max", 10ull },
+    { "mes_queue_type_gfx", 0ull },
+    { "mes_queue_type_compute", 1ull },
+    { "mes_queue_type_sdma", 2ull },
+    { "mes_queue_type_max", 3ull },
+    { "mes_api_type_scheduler", 1ull },
+    { "mes_api_type_max", 2ull },
+    { "wrm_operation__wait_reg_mem", 0ull },
+    { "wrm_operation__wr_wait_wr_reg", 1ull },
+    { "wrm_operation__max", 2ull },
+    { "amd_priority_level_low", 0ull },
+    { "amd_priority_level_normal", 1ull },
+    { "amd_priority_level_medium", 2ull },
+    { "amd_priority_level_high", 3ull },
+    { "amd_priority_level_realtime", 4ull },
+    { "amd_priority_num_levels", 5ull },
+    { "api_frame_size_in_dwords", 64ull },
+    { "mes_max_hwip_segment", 8ull },
+    { "max_compute_pipes", 8ull },
+    { "max_gfx_pipes", 2ull },
+    { "max_sdma_pipes", 2ull },
+};
+
+const uint32_t lt_me_cstn = 50u;

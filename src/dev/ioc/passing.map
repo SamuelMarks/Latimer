@@ -1,0 +1,6 @@
+{
+  global: open; open64; openat; openat64; fopen; fopen64; opendir;
+          stat; stat64; access; ioctl; mmap; mmap64; munmap; close;
+          lt_hnam; lt_en; lt_esta;
+  local:  *;
+};

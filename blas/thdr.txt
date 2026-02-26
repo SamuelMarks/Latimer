@@ -1,0 +1,22 @@
+/* Generated from blas/obj by blas/mkt.py. Do not edit. */
+/*
+ * tblas.c — the substituted BLAS, from Booth's OCaml subset through PTX.
+ *
+ * (c) 2026 Zane Hambly.
+ */
+
+#include "tharns.h"
+#include "lt_dev.h"
+#include "lt_cbl.h"
+#include "lt_ptx.h"
+#include "lt_x86.h"
+#include "lt_sve.h"
+#include "lt_rv.h"
+#include "lt_amd.h"
+#include "lt_spv.h"
+#include "lt_nv.h"
+#include "lt_z.h"
+#include "lt_why.h"
+#include <string.h>
+#include <math.h>
+

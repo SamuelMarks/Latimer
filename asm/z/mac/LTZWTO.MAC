@@ -1,0 +1,21 @@
+         MACRO
+&NAME    LTZWTO &MSG
+.*  LTZWTO -- one line on the console. SVC 35, R1 at a halfword of
+.*  length counting itself, a halfword of flags, then the text.
+.*  The list sits inline and BRAS steps over it, so R1 arrives free.
+.*  Target rounded even, length taken unrounded, so no pad is sent.
+.*  Operands stop at column 71, so keep it under fifty characters.
+.*  R0, R1 and R15.
+         AIF   ('&MSG' NE '').HAVMSG
+         MNOTE 8,'LTZWTO NEEDS A QUOTED MESSAGE'
+         MEXIT
+.HAVMSG  ANOP
+         AIF   ('&NAME' EQ '').NONAME
+&NAME    DS    0H
+.NONAME  ANOP
+         BRAS  1,*+((E&SYSNDX-*)+1)/2*2   R1 -> the list, step over it
+         DC    AL2(E&SYSNDX-*,0)   its own length, then no flags
+         DC    C&MSG
+E&SYSNDX EQU   *
+         SVC   35
+         MEND

@@ -1,0 +1,36 @@
+         MACRO
+&NAME    LTZWOP &OP=,&SRC=0,&LAN=0,&WD=32,&SG=0
+.*  LTZWOP -- one cross-lane operation at the site that wants it.
+.*
+.*  Four things vary from one of these to the next. Everything else a
+.*  fold needs is true of the whole program and was assembled into
+.*  LTZWAVE, and the lane asking is already in R11.
+.*
+.*    SRC   byte offset of the source value inside a lane frame
+.*    LAN   byte offset of the lane index, shuffle and readlane only
+.*    WD    the type's width in bits
+.*    SG    1 when the type is signed
+.*
+.*  OP names one of LTWEXE, LTWBAL, LTWANY, LTWALL, LTWSHF, LTWFST,
+.*  LTWADD, LTWAND, LTWOR, LTWXOR, LTWMIN and LTWMAX, without the
+.*  LTW.
+.*
+.*  A slot offset can pass thirty-two thousand in a large block, so
+.*  the two offsets load with LGFI rather than LGHI. The call is BRASL
+.*  rather than BAS for the same reason: LTZWAVE sits past the value
+.*  frames and the buffers, which RX addressing does not reach.
+.*
+.*  Out R3, the answer. Clobbers R0-R7, R10 and R14.
+         AIF   ('&OP' NE '').HAVOP
+         MNOTE 8,'LTZWOP NEEDS OP='
+         MEXIT
+.HAVOP   ANOP
+         AIF   ('&NAME' EQ '').NONAME
+&NAME    DS    0H
+.NONAME  ANOP
+         LGFI  R4,&SRC
+         LGFI  R5,&LAN
+         LGHI  R6,&WD
+         LGHI  R0,&SG
+         BRASL R14,LTW&OP
+         MEND

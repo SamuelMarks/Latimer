@@ -1,0 +1,23 @@
+# Message passing. One thread writes the data then sets the flag, the other
+# reads the flag then the data. Seeing the flag set and the data stale is the
+# canonical failure of a store-store or load-load ordering.
+
+isa     mm
+format  litmus
+source  latimer
+
+test    mp
+place   samewave samegroup crossgroup
+
+loc     x  global
+loc     f  global
+init    x  0
+init    f  0
+
+p0      st  x, 1     relaxed agent
+p0      st  f, 1     release agent
+
+p1      ld  r0, f    acquire agent
+p1      ld  r1, x    relaxed agent
+
+exists  p1:r0 = 1 and p1:r1 = 0

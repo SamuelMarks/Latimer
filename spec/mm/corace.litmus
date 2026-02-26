@@ -1,0 +1,23 @@
+# Two threads write one location at group scope and each then reads it back.
+# Both reading the other's write means the two of them disagree about which
+# write came second, which a total coherence order cannot allow. The writes are
+# in a data-race once the threads are in different groups, so 8.9.6 leaves them
+# unrelated in coherence order and nothing makes the two threads agree.
+
+isa     mm
+format  litmus
+source  latimer
+
+test    corace
+place   samewave samegroup crossgroup
+
+loc     x  global
+init    x  0
+
+p0      st  x, 1     relaxed group
+p0      ld  r0, x    relaxed group
+
+p1      st  x, 2     relaxed group
+p1      ld  r1, x    relaxed group
+
+exists  p0:r0 = 2 and p1:r1 = 1

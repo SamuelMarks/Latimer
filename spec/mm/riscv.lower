@@ -1,0 +1,32 @@
+# What src/be/rv emits for each rung of the two ladders.
+#
+# Read off lt_rv.c: rfen writes FENCE R,RW for an acquire, FENCE RW,W for a
+# release and FENCE RW,RW for anything stronger, and nothing for weak or
+# relaxed; facc calls it before an access unless the access is an acquire and
+# after it unless it is a release. The scope is not read at all, which is what
+# it should be, since RISC-V has no scopes and a fence orders every hart.
+#
+# This file is the emitter's behaviour and not the machine's, which is why it
+# is separate from spec/mm/riscv.model. It is read from the source rather than
+# generated from it.
+
+isa     mm
+format  lower
+source  latimer
+model   riscv
+
+hfen    fenrrw   acquire  system
+hfen    fenrww   release  system
+hfen    fenall   acqrel   system
+
+fence   weak     any  nofence
+fence   relaxed  any  nofence
+fence   acquire  any  fenrrw
+fence   release  any  fenrww
+fence   any      any  fenall
+
+acc     weak     any  nofence  relaxed system  nofence
+acc     relaxed  any  nofence  relaxed system  nofence
+acc     acquire  any  nofence  relaxed system  fenrrw
+acc     release  any  fenrww   relaxed system  nofence
+acc     any      any  fenall   relaxed system  fenall

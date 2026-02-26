@@ -1,0 +1,108 @@
+.version 8.0
+.target sm_89
+.address_size 64
+.entry sgemm (
+	.param .u64 param0,
+	.param .u64 param1,
+	.param .u64 param2,
+	.param .f32 param3,
+	.param .f32 param4,
+	.param .u32 param5,
+	.param .u32 param6,
+	.param .u32 param7,
+	.param .u32 param8,
+	.param .u32 param9,
+	.param .u32 param10,
+	.param .u32 param11,
+	.param .u32 param12,
+	.param .u32 param13
+)
+{
+	.reg .u32  %r<26>;
+	.reg .u64  %rd<14>;
+	.reg .f32  %f<12>;
+	.reg .pred %p<5>;
+$BB0:
+	ld.param.u64 %rd1, [param0];
+	ld.param.u64 %rd2, [param1];
+	ld.param.u64 %rd3, [param2];
+	ld.param.f32 %f1, [param3];
+	ld.param.f32 %f2, [param4];
+	ld.param.u32 %r1, [param5];
+	ld.param.u32 %r2, [param6];
+	ld.param.u32 %r3, [param7];
+	ld.param.u32 %r4, [param8];
+	ld.param.u32 %r5, [param9];
+	ld.param.u32 %r6, [param10];
+	ld.param.u32 %r7, [param11];
+	ld.param.u32 %r8, [param12];
+	ld.param.u32 %r9, [param13];
+	mov.u32 %r10, %ctaid.x;
+	mov.u32 %r11, %ntid.x;
+	mul.lo.u32 %r12, %r10, %r11;
+	mov.u32 %r13, %tid.x;
+	add.u32 %r14, %r12, %r13;
+	mov.u32 %r15, %ctaid.y;
+	setp.lt.s32 %p1, %r14, %r1;
+	@%p1 bra $BB1;
+	bra $BB10;
+$BB1:
+	setp.lt.s32 %p2, %r15, %r2;
+	@%p2 bra $BB2;
+	bra $BB9;
+$BB2:
+	mov.u32 %r16, 0;
+	mov.f32 %f3, 0f00000000;
+	bra $BB3;
+$BB3:
+	setp.lt.s32 %p3, %r16, %r3;
+	@%p3 bra $BB4;
+	bra $BB5;
+$BB4:
+	mul.lo.u32 %r18, %r14, %r4;
+	mul.lo.u32 %r19, %r16, %r5;
+	add.u32 %r20, %r18, %r19;
+	cvt.u64.u32 %rd5, %r20;
+	mad.lo.u64 %rd4, %rd5, 4, %rd1;
+	ld.global.f32 %f5, [%rd4];
+	mul.lo.u32 %r21, %r16, %r6;
+	mul.lo.u32 %r22, %r15, %r7;
+	add.u32 %r23, %r21, %r22;
+	cvt.u64.u32 %rd7, %r23;
+	mad.lo.u64 %rd6, %rd7, 4, %rd2;
+	ld.global.f32 %f6, [%rd6];
+	mul.rn.f32 %f7, %f5, %f6;
+	add.rn.f32 %f4, %f3, %f7;
+	add.u32 %r17, %r16, 1;
+	mov.u32 %r16, %r17;
+	mov.f32 %f3, %f4;
+	bra $BB3;
+$BB5:
+	mul.lo.u32 %r24, %r15, %r8;
+	add.u32 %r25, %r14, %r24;
+	mul.rn.f32 %f8, %f1, %f3;
+	setp.eq.u32 %p4, %r9, 1;
+	@%p4 bra $BB6;
+	bra $BB7;
+$BB6:
+	cvt.u64.u32 %rd9, %r25;
+	mad.lo.u64 %rd8, %rd9, 4, %rd3;
+	st.global.f32 [%rd8], %f8;
+	bra $BB8;
+$BB7:
+	cvt.u64.u32 %rd11, %r25;
+	mad.lo.u64 %rd10, %rd11, 4, %rd3;
+	cvt.u64.u32 %rd13, %r25;
+	mad.lo.u64 %rd12, %rd13, 4, %rd3;
+	ld.global.f32 %f9, [%rd12];
+	mul.rn.f32 %f10, %f2, %f9;
+	add.rn.f32 %f11, %f8, %f10;
+	st.global.f32 [%rd10], %f11;
+	bra $BB8;
+$BB8:
+	bra $BB9;
+$BB9:
+	bra $BB10;
+$BB10:
+	exit;
+}

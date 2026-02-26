@@ -1,0 +1,22 @@
+# The page table entry bits amdgpu_vm.h gives the gfx9 to gfx11 walkers, and
+# the doorbell assignment soc21_init_doorbell_index hands each engine.
+header amdgpu/amdgpu_doorbell.h
+define __always_inline=
+define u32=uint32_t
+define u8=uint8_t
+define u64=uint64_t
+define resource_size_t=uint64_t
+flag amdgpu/amdgpu_vm.h AMDGPU_PTE_VALID
+flag amdgpu/amdgpu_vm.h AMDGPU_PTE_SYSTEM
+flag amdgpu/amdgpu_vm.h AMDGPU_PTE_SNOOPED
+flag amdgpu/amdgpu_vm.h AMDGPU_PTE_TMZ
+flag amdgpu/amdgpu_vm.h AMDGPU_PTE_EXECUTABLE
+flag amdgpu/amdgpu_vm.h AMDGPU_PTE_READABLE
+flag amdgpu/amdgpu_vm.h AMDGPU_PTE_WRITEABLE
+flag amdgpu/amdgpu_vm.h AMDGPU_PTE_PRT
+flag amdgpu/amdgpu_vm.h AMDGPU_PDE_PTE
+flag amdgpu/amdgpu_vm.h AMDGPU_PTE_LOG
+flag amdgpu/amdgpu_vm.h AMDGPU_PTE_TF
+flag amdgpu/amdgpu_vm.h AMDGPU_PTE_NOALLOC
+
+enum AMDGPU_NAVI10_DOORBELL_ASSIGNMENT

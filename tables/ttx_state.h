@@ -1,0 +1,89 @@
+/* Generated from spec/ttx/state.spec by gen/ltgen.ml. Do not edit. */
+/* State the hardware keeps, not state we invented. */
+
+#ifndef LT_TTX_STATE_H
+#define LT_TTX_STATE_H
+
+typedef enum {
+    LT_TS_STATEID,
+    LT_TS_DSTOFF,
+    LT_TS_AMODSET,
+    LT_TS_AMOD0,
+    LT_TS_AMOD1,
+    LT_TS_AMOD2,
+    LT_TS_AMOD3,
+    LT_TS_AMOD4,
+    LT_TS_AMOD5,
+    LT_TS_AMOD6,
+    LT_TS_AMOD7,
+    LT_TS_BIAS0,
+    LT_TS_BIAS1,
+    LT_TS_BIAS2,
+    LT_TS_BIAS3,
+    LT_TS_BIAS4,
+    LT_TS_BIAS5,
+    LT_TS_BIAS6,
+    LT_TS_BIAS7,
+    LT_TS_SFPFMTE,
+    LT_TS_SFPFMTB,
+    LT_TS_SPINCR,
+    LT_TS_SRCBOVR,
+    LT_TS_SRCBVAL,
+    LT_TS_SRCB1,
+    LT_TS_FP32EN,
+    LT_TS_DSTBASE,
+    LT_TS_SPBASE,
+    LT_TS_SWZL32,
+    LT_TS_REMAP,
+    LT_TS_RWCDST,
+    LT_TS_RWCDCR,
+    LT_TS_RWCSP,
+    LT_TS_RWCXB,
+    LT_TS_RDCOLX,
+    LT_TS_WRCOLX,
+    LT_TS_BLKRD,
+    LT_TS_BLKWR,
+    LT_TS_DESTIDX,
+    LT_TS_COUNT
+} lt_tsid_t;
+
+typedef enum {
+    LT_TB_THD = 0,
+    LT_TB_CFG,
+    LT_TB_RWC,
+    LT_TB_LAN,
+    LT_TB_NONE
+} lt_tbank_t;
+
+typedef enum {
+    LT_TD_SRCB,
+    LT_TD_FP16,
+    LT_TD_BF16,
+    LT_TD_FP32,
+    LT_TD_SM8,
+    LT_TD_RAW,
+    LT_TD_HI,
+    LT_TD_SM16,
+    LT_TD_ALL,
+    LT_TD_ZERO,
+    LT_TD_FP32SM,
+    LT_TD_SM11C,
+    LT_TD_RAWLO,
+    LT_TD_RAWHI,
+    LT_TD_SM9,
+    LT_TD_SM11,
+    LT_TD_TOFP16,
+    LT_TD_TOBF16,
+    LT_TD_TOFP32,
+    LT_TD_ENC32,
+    LT_TD_SM11F,
+    LT_TD_LO,
+    LT_TD_RAW32,
+    LT_TD_TOSM16,
+    LT_TD_ROT32,
+    LT_TD_TOSM32,
+    LT_TD_HI16S,
+    LT_TD_COUNT
+} lt_tconv_t;
+
+#endif

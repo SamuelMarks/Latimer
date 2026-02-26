@@ -1,0 +1,7 @@
+# smuio 13.0.6: the golden timestamp counter gfx_v11_0_get_gpu_clock_counter reads.
+block   smuio 13 0 6
+offset  include/asic_reg/smuio/smuio_13_0_6_offset.h
+mask    include/asic_reg/smuio/smuio_13_0_6_sh_mask.h
+
+s GOLDEN_TSC_COUNT_UPPER
+s GOLDEN_TSC_COUNT_LOWER

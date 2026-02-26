@@ -1,0 +1,89 @@
+# The z/Architecture memory consistency model.
+#
+# The Principles of Operation states its ordering rules in prose and states
+# them well: three sentences in "Relation between Operand Accesses" settle
+# every program order pair, and "CPU Serialization" lists by name every
+# instruction that flushes. There is no formal model and IBM publish none, so
+# the axioms here are put in the same shape as the x86 ones and every rule
+# names the page it was read from.
+#
+# z is strong and it is not TSO, and the difference is one sentence the
+# Principles of Operation does not contain. Intel state that writes by one
+# processor are observed in the same order by all processors and that any two
+# stores are seen in a consistent order by processors other than the two
+# performing them, and that sentence is what puts coherence order in a total
+# order in spec/mm/x86.model. There is no such sentence here. Every ordering
+# rule in the Principles of Operation is stated from the point of view of an
+# observer, "as observed by other CPUs and by channel programs", and none of
+# them says two observers agree.
+#
+# It can be read the other way. Chapter 3 has one main storage that every CPU
+# shares, and 5-132 says results are placed in storage, so an order in which
+# two writes to one location were placed is arguably there by construction.
+# That is a reading and not a sentence, so this model does not take it: it
+# leaves two writes to one location by two CPUs unordered, which permits more
+# rather than fewer executions. What that costs is in FINDINGS.md, and the
+# sentence that would settle it either way is named there.
+#
+# Nothing in this file was measured. z390 runs the emitted HLASM on one CPU,
+# which answers nothing a memory model asks.
+
+isa     mm
+format  model
+role    host
+source  zpop@SA22-7832-14
+
+# z has no scope ladder. It has one coherence domain, a plain access, and
+# serialisation. Those are the two rungs used here, named `relaxed` and `sc`
+# because the ladder is the IR's and z has no word of its own to lend it.
+
+scope   system
+order   relaxed sc
+sctotal none
+
+rel  com     rf | co | fr
+rel  rfe     rf \ sthd
+rel  fre     fr \ sthd
+rel  coe     co \ sthd
+
+rel  wwloc   ww & sloc & neq
+subset       co     wwloc            coshape
+
+# Program order preserved. A fetch precedes every reference of every
+# conceptually subsequent instruction, and a store precedes every subsequent
+# store. A store does not necessarily precede a subsequent fetch, which is
+# store buffering and is the whole of the weakness. A store does precede a
+# subsequent fetch from the same location, which is what scperloc carries.
+#                                                                zpop 5-137
+
+rel  ppo     (ev.w ; po ; ev.w) | (ev.r ; po ; ev.m)
+
+# BCR 14,0 and BCR 15,0 both serialise, and a serialisation completes every
+# conceptually previous storage access as observed by other CPUs before any
+# conceptually subsequent one occurs. BCR 14,0 does it without checkpoint
+# synchronisation and needs the fast-BCR-serialization facility, which is
+# STFLE bit 45; src/be/z emits that one.                          zpop 5-138
+
+rel  ser     po ; (ev.f & ord.sc) ; po
+
+acyclic      (posloc | com)                        scperloc
+
+empty        (rmw & (fre ; coe))                   atomicity
+
+acyclic      (ser | ppo | rfe | fr | co)           order
+
+# What is not here, and is not here on purpose.
+#
+# The Principles of Operation names about forty instructions that serialise
+# and this host emits three of them: BCR 14,0, and COMPARE AND SWAP in both
+# widths inside a read-modify-write. So a z atomic is a full fence and nothing
+# here needs an implied-barrier rule of the kind x86-TSO carries for a LOCK'd
+# instruction.                                                    zpop 5-138
+#
+# Multiple-access references are the document's own exception to the ordering
+# of a store within one instruction, and every instruction that can make one
+# is named. The host emits none of them.                          zpop 5-133
+#
+# The interlocked-update references, the transactional-execution mode, the
+# storage-key accesses and the channel subsystem are all ordered by rules of
+# their own and none of them appears in a translated block.

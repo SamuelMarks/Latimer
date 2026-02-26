@@ -1,0 +1,20 @@
+# Coherent read-read. One thread writes, the other reads the same location
+# twice. Seeing the write and then the initial value contradicts program order
+# within the reading thread. PTX works this test through beside the axiom.
+
+isa     mm
+format  litmus
+source  latimer
+
+test    corr
+place   samewave samegroup crossgroup
+
+loc     x  global
+init    x  0
+
+p0      st  x, 1     relaxed system
+
+p1      ld  r0, x    relaxed system
+p1      ld  r1, x    relaxed system
+
+exists  p1:r0 = 1 and p1:r1 = 0

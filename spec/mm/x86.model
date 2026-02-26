@@ -1,0 +1,93 @@
+# The x86-64 memory consistency model.
+#
+# Intel's manual states its ordering rules as a list of prose principles and
+# never as a model. Sewell, Owens, Sarkar, Myreen, Alglave and Maranget say
+# outright why that is not enough: they had tried formalising the principles
+# once, it did not work, and x86-TSO was built instead to be consistent with
+# the vendors' own litmus tests and with what processors were seen to do. So
+# the axioms here are transcribed from the herd rendering of x86-TSO that
+# ships with herdtools7, and the paper and the SDM are named where they settle
+# a mechanism.
+#
+# Nothing in this file was measured. The x86 host runs on this desk and could
+# be measured, and has not been.
+
+isa     mm
+format  model
+role    host
+source  herd-cat@5b5976d5f04b798753ee4ff1705402c738a78234
+
+# x86 has neither of the IR's two ladders. It has one coherence domain and,
+# in the fragment a translated block emits, two kinds of access: a plain one
+# and MFENCE. Those are the only rungs named here, and `relaxed` and `sc` are
+# being used as names for them rather than as claims that x86 has a relaxed
+# ordering or a sequentially consistent one. What each rung is worth is the
+# rest of this file.
+#
+# Which rung a guest access becomes is spec/mm/x86.lower and not this file,
+# because that is a fact about the emitter rather than about the machine.
+
+scope   system
+order   relaxed sc
+sctotal none
+
+rel  com     rf | co | fr
+rel  rfe     rf \ sthd
+rel  fre     fr \ sthd
+rel  coe     co \ sthd
+
+# Coherence order is total per location here, where both guest models leave it
+# partial. Writes by a single processor are observed in the same order by all
+# processors and any two stores are seen in a consistent order by processors
+# other than those performing them, which is what rules IRIW out and is the
+# difference between this and x86-CC.                       intel-sdm 9.2.2
+
+rel  wwloc   ww & sloc & neq
+rel  cosym   co | co~
+
+subset       co     wwloc            coshape
+subset       wwloc  cosym            cototal
+
+# Program order preserved into the global happens-before: write to write, and
+# read to anything. The store to load pair is the one x86 leaves out, which is
+# store buffering and is the whole of the model's weakness.       herd-cat x86tso.cat
+
+rel  ppo     (ev.w ; po ; ev.w) | (ev.r ; po ; ev.m)
+
+# MFENCE flushes the store buffer, so it orders every access before it against
+# every access after it. LFENCE and SFENCE are no-ops for write-back memory
+# and this fragment, since neither orders the store to load pair, and the back
+# end emits neither.                                              x86tso 3.1
+
+rel  mfence  po ; (ev.f & ord.sc) ; po
+
+# A LOCK'd instruction takes the storage subsystem lock and flushes the store
+# buffer on the way out, so a store before it and a load after it cannot swap,
+# and neither can a load before and a store after. Every read-modify-write the
+# host emits carries the LOCK prefix or is XCHG, which is locked already.
+#                                                                 x86tso 3.1
+
+rel  powr    ev.w ; po ; ev.r
+rel  implied (powr ; rmw) | (rmw ; powr)
+
+# Sequential consistency per location. The herd model also puts the two halves
+# of a locked read-modify-write in here; a read-modify-write is one event in
+# this engine, so there are no halves to order.               herd-cat x86tso.cat
+
+acyclic      (posloc | com)                               uniproc
+
+empty        (rmw & (fre ; coe))                          atomicity
+
+acyclic      (mfence | implied | ppo | rfe | fr | co)     tso
+
+# What is not here, and is not here on purpose.
+#
+# Non-temporal stores and the string operations are the exceptions the SDM's
+# own list carries, and the back end emits neither, so no rule weakens the
+# write to write pair for them. CLFLUSH, CLFLUSHOPT, the I/O instructions and
+# the serialising instructions are named in the same list and none is emitted.
+#                                                             intel-sdm 9.2.2
+#
+# There is no dependency ordering in this model and there does not need to be:
+# every program order pair except store to load is already preserved, so a
+# dependency can add nothing.

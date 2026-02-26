@@ -1,0 +1,15 @@
+# PM4 for gfx10 and later as nvd.h spells it, and the event types soc15d.h
+# names. The dword groups are the packets gfx_v11_0.c writes.
+header amdgpu/nvd.h
+
+dword set_resources vmid_mask unmap_latenty queue_type
+dword map_queues check_disable doorbell_offset
+dword map_queues queue_sel vmid queue pipe me queue_type alloc_format engine_sel num_queues
+dword unmap_queues action queue_sel engine_sel num_queues
+dword unmap_queues doorbell_offset0
+dword query_status context_id interrupt_sel command
+dword query_status doorbell_offset eng_sel
+dword invalidate_tlbs dst_sel all_hub pasid flush_type
+dword release_mem event_type event_index cache_policy
+dword release_mem dst_sel int_sel data_sel
+dword event_write event_type event_index

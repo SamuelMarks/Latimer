@@ -1,0 +1,30 @@
+.version 8.0
+.target sm_89
+.address_size 64
+
+.visible .entry vquad (
+	.param .u64 out,
+	.param .u64 inp
+)
+{
+	.reg .u64 %rd<5>;
+	.reg .f32 %f<9>;
+
+	ld.param.u64 %rd1, [out];
+	ld.param.u64 %rd2, [inp];
+	cvta.to.global.u64 %rd3, %rd1;
+	cvta.to.global.u64 %rd4, %rd2;
+
+	ld.global.v4.f32 {%f1, %f2, %f3, %f4}, [%rd4+0];
+	st.global.f32 [%rd3+0],  %f1;
+	st.global.f32 [%rd3+8],  %f2;
+	st.global.f32 [%rd3+16], %f3;
+	st.global.f32 [%rd3+24], %f4;
+
+	mov.f32 %f5, 0f7FC00001;
+	mov.f32 %f6, 0f7F800001;
+	mov.f32 %f7, 0f80000000;
+	mov.f32 %f8, 0f00000001;
+	st.global.v4.f32 [%rd3+32], {%f5, %f6, %f7, %f8};
+	ret;
+}

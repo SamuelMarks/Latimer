@@ -1,0 +1,39 @@
+// lt_st1.amd — store 1.0f through the first kernel argument, hand written.
+//
+// The smallest gfx1100 body that does what a real kernel does: a scalar
+// load from kernarg, an inline float constant, a wait, a global store and
+// an exit. Assemble it with
+//
+//     gas -a out.tsv gfx1100 pythia/asm/lt_st1.amd
+//
+// and you get the words and nothing else, the container is
+// src/be/amd/lt_ahsa.c's job. Each line names every field the format has
+// bar the opcode, and src/as/amd refuses a line that leaves one out, because
+// a bit nobody mentioned is a bit somebody guessed.
+//
+// s[0:1] is the kernarg pointer on entry, since the descriptor sets
+// ENABLE_SGPR_KERNARG_SEGMENT_PTR and nothing before it. The load overwrites
+// it, which is fine as nothing wants it after. v0 is 1.0f and v1 the byte
+// offset, zero, so every lane writes the same address. The store is fire and
+// forget and s_endpgm doesn't wait for it, which is the ISA's rule.
+//
+// Never dispatched, there was no AMD card on the desk. llvm-mc agrees on the
+// bytes and that's all.
+
+.target gfx1100
+
+// s[0:1] = the pointer at kernarg + 0. soffset=0x7c is null, so the offset
+// is the immediate alone.
+s_load_b64 soffset=0x7c offset=0x0 glc=0x0 dlc=0x0 sdata=0x0 sbase=0x0
+
+// v0 = 1.0f and v1 = 0, both inline constants rather than literal words.
+v_mov_b32_e32 vdst=0x0 src0=1.0
+v_mov_b32_e32 vdst=0x1 src0=0
+
+// lgkmcnt(0), with the vm and exp counters left alone.
+s_waitcnt simm=0xfc07
+
+// *(s[0:1] + v1) = v0. seg=0x2 makes it global rather than flat or scratch.
+global_store_b32 vdst=0x0 sve=0x0 saddr=0x0 vdata=0x0 vaddr=0x1 seg=0x2 slc=0x0 glc=0x0 dlc=0x0 offset=0x0
+
+s_endpgm simm=0x0

@@ -1,0 +1,24 @@
+# Message passing with the release and the acquire narrowed to group scope.
+# The synchronisation should hold while both threads are inside one group and
+# stop holding once they are not, because a scope that does not reach the other
+# thread cannot make the pair morally strong.
+
+isa     mm
+format  litmus
+source  latimer
+
+test    mpgrp
+place   samewave samegroup crossgroup
+
+loc     x  global
+loc     f  global
+init    x  0
+init    f  0
+
+p0      st  x, 1     relaxed group
+p0      st  f, 1     release group
+
+p1      ld  r0, f    acquire group
+p1      ld  r1, x    relaxed group
+
+exists  p1:r0 = 1 and p1:r1 = 0

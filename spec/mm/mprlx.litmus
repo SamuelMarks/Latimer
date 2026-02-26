@@ -1,0 +1,23 @@
+# Message passing with the release and the acquire taken away. The same shape
+# as mp and the same condition, and the answer must differ, or the model is
+# forbidding it for some reason other than the synchronisation.
+
+isa     mm
+format  litmus
+source  latimer
+
+test    mprlx
+place   samewave samegroup crossgroup
+
+loc     x  global
+loc     f  global
+init    x  0
+init    f  0
+
+p0      st  x, 1     relaxed agent
+p0      st  f, 1     relaxed agent
+
+p1      ld  r0, f    relaxed agent
+p1      ld  r1, x    relaxed agent
+
+exists  p1:r0 = 1 and p1:r1 = 0

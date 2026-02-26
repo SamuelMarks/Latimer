@@ -1,0 +1,69 @@
+.version 8.0
+.target sm_89
+.address_size 64
+
+.visible .entry probe (
+	.param .u64 out,
+	.param .u64 inp
+)
+{
+	.reg .u64 %rd<9>;
+	.reg .u32 %r<40>;
+	.reg .pred %p<9>;
+
+	ld.param.u64 %rd1, [out];
+	ld.param.u64 %rd2, [inp];
+	cvta.to.global.u64 %rd5, %rd1;
+	cvta.to.global.u64 %rd6, %rd2;
+	mov.u32 %r38, %tid.x;
+	mul.wide.u32 %rd7, %r38, 64;
+	add.u64 %rd3, %rd5, %rd7;
+	add.u64 %rd4, %rd6, %rd7;
+
+	ld.global.u32 %r1,  [%rd4+0];
+	ld.global.u32 %r2,  [%rd4+4];
+	ld.global.u32 %r3,  [%rd4+8];
+	ld.global.u32 %r4,  [%rd4+12];
+	ld.global.u32 %r5,  [%rd4+16];
+	ld.global.u32 %r6,  [%rd4+20];
+	ld.global.u32 %r7,  [%rd4+24];
+	ld.global.u32 %r8,  [%rd4+28];
+	ld.global.u32 %r9,  [%rd4+32];
+	ld.global.u32 %r10, [%rd4+36];
+	ld.global.u32 %r11, [%rd4+40];
+	ld.global.u32 %r12, [%rd4+44];
+
+	setp.ne.u32 %p1, %r1, 0;
+	setp.ne.u32 %p2, %r2, 0;
+	setp.ne.u32 %p3, %r3, 0;
+	setp.ne.u32 %p4, %r4, 0;
+	setp.ne.u32 %p5, %r5, 0;
+	setp.ne.u32 %p6, %r6, 0;
+	setp.ne.u32 %p7, %r7, 0;
+
+	and.b32 %r30, %r8,  %r9;
+	and.b32 %r31, %r9,  %r10;
+	and.b32 %r32, %r10, %r11;
+	and.b32 %r33, %r11, %r12;
+
+	selp.u32 %r21, 1, 0, %p1;
+	selp.u32 %r22, 1, 0, %p2;
+	selp.u32 %r23, 1, 0, %p3;
+	selp.u32 %r24, 1, 0, %p4;
+	selp.u32 %r25, 1, 0, %p5;
+	selp.u32 %r26, 1, 0, %p6;
+	selp.u32 %r27, 1, 0, %p7;
+
+	st.global.u32 [%rd3+0],  %r21;
+	st.global.u32 [%rd3+4],  %r22;
+	st.global.u32 [%rd3+8],  %r23;
+	st.global.u32 [%rd3+12], %r24;
+	st.global.u32 [%rd3+16], %r25;
+	st.global.u32 [%rd3+20], %r26;
+	st.global.u32 [%rd3+24], %r27;
+	st.global.u32 [%rd3+28], %r30;
+	st.global.u32 [%rd3+32], %r31;
+	st.global.u32 [%rd3+36], %r32;
+	st.global.u32 [%rd3+40], %r33;
+	ret;
+}

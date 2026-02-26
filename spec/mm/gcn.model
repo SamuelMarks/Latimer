@@ -1,0 +1,132 @@
+# The AMDGCN memory consistency model.
+#
+# AMD's own ISA documents describe mechanisms rather than a model. CDNA3 and
+# RDNA2 state no ordering rules at all, have no scope taxonomy, and never use
+# the words acquire or release; RDNA4 4.1.1 is the first of the three to write
+# either down. So the axioms here are transcribed from LLVM's AMDGPUUsage,
+# which states the scopes and what each synchronises with, and the ISA
+# documents are named where they settle a mechanism or where they disagree.
+#
+# Every rule names the table or section it came from. Where the two sources
+# disagree the disagreement is recorded in FINDINGS.md and not resolved here.
+#
+# Nothing in this file was measured. There is no AMD card on this desk, so the
+# tests beside it say what the model permits and no more than that.
+
+isa     mm
+format  model
+source  llvm-amdgpu-usage@b72f1f9f6b02d31c415beec1bc6d3689aacd68d6
+
+# Which LLVM memory model section governs which target. The generator holds
+# this against spec/gcn/targets.spec, so a target that arrives with nothing
+# said about its ordering fails generation rather than inheriting a neighbour's.
+
+target  gfx900    gfx6-gfx9
+target  gfx90a    gfx90a
+target  gfx942    gfx942
+target  gfx1030   gfx10-gfx11
+target  gfx1100   gfx10-gfx11
+target  gfx1150   gfx10-gfx11
+target  gfx1151   gfx10-gfx11
+target  gfx1200   gfx12
+
+# All six rungs of both ladders have an AMD name. singlethread, wavefront,
+# workgroup, cluster, agent and system are the sync scopes; cluster behaves as
+# agent on a target with no workgroup cluster launch mode, which loses states
+# rather than gaining them and so is left to the target rather than the model.
+#                                                    AMDHSA LLVM Sync Scopes
+
+scope   lane wave group cluster agent system
+order   weak relaxed acquire release acqrel sc
+
+# Scope inclusion. The sync scopes table gives each scope a list of what it
+# synchronises with, and every one of the six entries reduces to the same rule:
+# the narrower of the two scopes must reach the thread running the other
+# operation. That is what the engine already computes, so it is taken unchanged
+# rather than restated.                              AMDHSA LLVM Sync Scopes
+
+rel  ms       (sthd | ([strong] ; reach ; [strong])) & ovlap
+
+rel  com      rf | co | fr
+
+# Release sequences. AMDGPUUsage defers the ordering semantics themselves to
+# LLVM's own memory model, which is the C++ one, so the release and acquire
+# patterns are that model's and are carried over rather than transcribed. The
+# scope condition on them is AMD's.                  AMDHSA LLVM Sync Scopes
+
+rel  obs      (ms & rf) | ((ms & rf) ; ([rmw] ; (ms & rf))+)
+
+rel  relpat   [rel_]
+            | ([rel_ | acqrel] ; posloc ; [strongw])
+            | ([relfence] ; po ; [strongw])
+
+rel  acqpat   [acq_]
+            | ([strongr] ; posloc ; [acq_])
+            | ([strongr] ; po ; [acqfence])
+
+# Happens-before is transitive over synchronises-with independent of scope,
+# which is HRF-indirect with scope inclusion and is stated as such.
+#                                                    Memory Scopes, 1382
+
+rel  sync     (relpat ; obs ; acqpat) | (fsc & ms)
+rel  cause    (po | sync)+
+
+# Modification order. Two overlapping writes take a place in each other's
+# modification order only when their scopes include each other, so a pair that
+# is not scope inclusive is unordered and the model says nothing about which
+# came second. This is where AMD parts from PTX, whose coherence order also
+# runs along causality. The initial write precedes every write it overlaps.
+#                                                    AMDHSA LLVM Sync Scopes
+
+rel  wwloc    ww & sloc & neq
+rel  corel    (ms & wwloc) | ([initw] ; wwloc)
+rel  cosym    co | co~
+
+subset       co                       corel          coshape
+subset       corel                    cosym          cowhole
+subset       (cause & ww & sloc & ms) co             coherence
+
+# The seq_cst total order covers every sequentially consistent operation and
+# not only the fences, which is what the sync scopes table says participates in
+# it, so the order the engine offers is widened to match. It is scoped by the
+# same inclusion rule as everything else.            AMDHSA LLVM Sync Scopes
+
+sctotal      all
+
+subset       (cause & scpair & ms)    fsc            scorder
+
+# A read-modify-write reads and writes with nothing in between. The scoping
+# arrives through co, which coshape has already narrowed to scope inclusive
+# pairs, so nothing further is said here.            cdna3-isa 10.3.1
+
+empty        (rmw & (fr ; co))                       atomicity
+
+# Sequential consistency per location. Each scatter write from one processing
+# element to one memory channel maintains order, which every one of the three
+# ISA documents states in the same words.            rdna4-isa 1.2.3
+
+acyclic      ((po & sloc) | (com & ms))              scperloc
+
+irreflexive  (rf ; cause)                            causeread
+irreflexive  (fr ; cause)                            causeco
+
+# No thin air. Neither AMDGPUUsage nor any AMD ISA document states it. It is
+# LLVM's own memory model that does, in prose, and this is the usual rendering
+# of that prose. Derived, like the PTX model's rule of the same name.
+
+acyclic      (rf | dep)                              nothinair
+
+# What is not here, and is not here on purpose.
+#
+# A read whose visible writes are atomic without inclusive scopes returns undef
+# rather than one of their values. The engine has no undef, so that rule is not
+# encoded, and the effect is that this model is narrower than AMD's on exactly
+# the executions PTX calls a data race. Naming it beats guessing at it.
+#
+# The one-as scope variants synchronise only within one address space, and the
+# document says outright that their behaviour is not well founded in the model
+# and makes happens-before non-transitive. Every test here is one address
+# space, so nothing turns on it and nothing is claimed about it.
+#
+# Fence address space tags carry no guarantee of surviving to code generation,
+# so a fence narrowed by one cannot be relied on and none is modelled.

@@ -1,0 +1,15 @@
+# gfx942: the block versions amdgpu_discovery_set_ip_blocks switches on for
+# GC 9.4.3 and the file each case names, at the same bases; none of these
+# blocks is modelled yet, so every register in them refuses and names the file.
+header include/navi10_ip_offset.h
+asic gfx942
+block gc    GC     gc_hwid      9  4 3 gfx_v9_4_3.c
+block gmc   MMHUB  mmhub_hwid   1  8 0 mmhub_v1_8.c
+block ih    OSSSYS osssys_hwid  4  4 2 vega20_ih.c
+block nbio  NBIO   nbif_hwid    7  9 0 nbio_v7_9.c
+block mp0   MP0    mp0_hwid    13  0 6 psp_v13_0.c
+block mp1   MP1    mp1_hwid    13  0 6 smu_v13_0_6_ppt.c
+block smuio SMUIO  smuio_hwid  13  0 3 smuio_v13_0_3.c
+block hdp   HDP    hdp_hwid     4  4 2 hdp_v4_0.c
+block athub ATHUB  athub_hwid   1  8 0 athub_v1_0.c
+block sdma0 GC     sdma0_hwid   4  4 2 sdma_v4_4_2.c

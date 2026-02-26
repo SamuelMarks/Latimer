@@ -1,0 +1,44 @@
+// lt_sc1.amd — what bit 25 does to a global atomic on CDNA, hand written.
+//
+// The round trip over 2144 hsaco found three instructions this tree couldn't
+// reproduce, all gfx942 global atomics differing in bit 25 alone, where
+// spec/gcn/global.spec had no field. llvm-mc calls it sc1 on gfx942 and scc
+// on gfx90a and ignores it on gfx900, which is where the field lines in the
+// three flat-class specs came from. It won't say what the bit does. AMD's
+// CDNA3 guide says SC0 and SC1 together are a two-bit scope, device and
+// system, but the guide has been wrong twice before, so this asks the
+// silicon.
+//
+// Two atomics on one address from different waves, bit clear then set, and
+// a read back from a third. If it's a scope, the pair crossing an XCD
+// disagrees where the pair inside one doesn't. If both agree, it's ignored,
+// which is an answer too. `bits 25=1` writes the raw bit over sc1=0x0, so
+// the question doesn't go through the field it's testing.
+//
+//   s[0:1]  kernarg pointer on entry, then the address
+//   v0      the addend, then what the atomic returned
+//   v1      byte offset zero, so every lane hits one dword
+//
+// Never dispatched, there's no AMD card on this desk, so it's still open.
+
+.target gfx942
+
+s_load_dwordx2 soffset=0x0 offset=0x0 imm=0x1 glc=0x0 soe=0x0 sdata=0x0 sbase=0x0
+v_mov_b32_e32 vdst=0x0 src0=1
+v_mov_b32_e32 vdst=0x1 src0=0
+s_waitcnt simm=0xc07f
+
+// The control. glc=0x1 asks for the old value back, sc1 clear.
+global_atomic_add vdst=0x0 saddr=0x0 vdata=0x0 vaddr=0x1 sc1=0x0 slc=0x0 glc=0x1 seg=0x2 offset=0x0
+s_waitcnt simm=0xf70
+
+// The same atomic with bit 25 written raw over the field's zero.
+global_atomic_add vdst=0x0 saddr=0x0 vdata=0x0 vaddr=0x1 sc1=0x0 slc=0x0 glc=0x1 seg=0x2 offset=0x0 bits 25=1
+s_waitcnt simm=0xf70
+
+// Read the dword back so the host can see what the two atomics left.
+global_load_dword vdst=0x0 saddr=0x0 vdata=0x0 vaddr=0x1 sc1=0x0 slc=0x0 glc=0x0 seg=0x2 offset=0x0
+s_waitcnt simm=0xf70
+
+global_store_dword vdst=0x0 saddr=0x0 vdata=0x0 vaddr=0x1 sc1=0x0 slc=0x0 glc=0x0 seg=0x2 offset=0x0
+s_endpgm simm=0x0

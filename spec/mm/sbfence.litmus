@@ -1,0 +1,26 @@
+# Store buffering with a sequentially consistent fence between each store and
+# the load that follows it. Plain sb allows both reads to answer zero; with the
+# fences that outcome should go, because the fences take a total order and the
+# reads cannot both come before the other thread's store.
+
+isa     mm
+format  litmus
+source  latimer
+
+test    sbfence
+place   samewave samegroup crossgroup
+
+loc     x  global
+loc     y  global
+init    x  0
+init    y  0
+
+p0      st  x, 1     relaxed system
+p0      fence sc system
+p0      ld  r0, y    relaxed system
+
+p1      st  y, 1     relaxed system
+p1      fence sc system
+p1      ld  r1, x    relaxed system
+
+exists  p0:r0 = 0 and p1:r1 = 0

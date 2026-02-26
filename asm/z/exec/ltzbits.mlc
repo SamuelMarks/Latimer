@@ -1,0 +1,102 @@
+*
+*  ltzbits.mlc  --  bbrev and bperm against answers worked out by
+*  hand, run under z390 so a mainframe is not required to find out
+*  whether LTZBITS is right.
+*
+*  Neither operation has an instruction on this machine, so both are
+*  built out of pieces that could each be right on their own and wrong
+*  together: a byte reversal and a table for one, a four way decision
+*  in a loop for the other. That is exactly the shape that wants a
+*  test with numbers in it rather than a reading.
+*
+*  The bbrev cases cover all three widths that behave differently. A
+*  byte reversal alone would pass the sixty-four bit case and fail the
+*  thirty-two bit one, and a table alone would fail both.
+*
+*  The bperm cases cover all four arms of the selector: a plain byte,
+*  a sign spread whose bit is set, a sign spread whose bit is clear,
+*  and the two constants. The answers come from spec/ir/ops.spec's
+*  table, which is AMD's.
+*
+*  The macros come out of asm/z/mac, which is ours. Nothing here
+*  reaches into z390's library, so this also assembles under HLASM.
+*
+*  z390's bash drivers are broken on Windows, bash/asmlg hands Java a
+*  POSIX path for sysmac. Use bat/ASMLG.BAT with sysmac(+asm/z/mac).
+*
+*  (c) 2026 Zane Hambly.
+*
+         MACRO
+&NAME    BCHK  &WANT,&MSG
+.*  One answer against one expectation. R3 in, R8 counts what failed.
+         AIF   ('&NAME' EQ '').NONAME
+&NAME    DS    0H
+.NONAME  ANOP
+         CG    R3,=XL8'&WANT'
+         BE    J&SYSNDX
+         LTZWTO &MSG
+         AHI   R8,1
+J&SYSNDX DS    0H
+         MEND
+LTZBITT  LTZENTR
+         LGHI  R8,0
+*=====================================================================*
+*  bbrev. R2 the value, R6 the type's width in bits.                  *
+*                                                                     *
+*  Bits above the width are not masked off on the way in and must not *
+*  reach the answer, so the first case is fed a doubleword whose top  *
+*  half is set and asked for thirty-two bits.                         *
+*=====================================================================*
+         LG    R2,=XL8'FFFFFFFF00000001'
+         LGHI  R6,32
+         BRASL R14,LTBREV
+         BCHK  0000000080000000,'ZBT01 bbrev.b32 of one is wrong'
+         LG    R2,=XL8'0000000012345678'
+         LGHI  R6,32
+         BRASL R14,LTBREV
+         BCHK  000000001E6A2C48,'ZBT01 bbrev.b32 is wrong'
+         LG    R2,=XL8'0123456789ABCDEF'
+         LGHI  R6,64
+         BRASL R14,LTBREV
+         BCHK  F7B3D591E6A2C480,'ZBT02 bbrev.b64 is wrong'
+         LG    R2,=XL8'0000000000000081'
+         LGHI  R6,8
+         BRASL R14,LTBREV
+         BCHK  0000000000000081,'ZBT03 bbrev.b8 of a palindrome moved'
+         LG    R2,=XL8'0000000000000003'
+         LGHI  R6,8
+         BRASL R14,LTBREV
+         BCHK  00000000000000C0,'ZBT03 bbrev.b8 is wrong'
+*=====================================================================*
+*  bperm. R2 the doubleword, first operand low and second operand     *
+*  high. R4 the selector, one byte per output byte.                   *
+*=====================================================================*
+         LG    R2,=XL8'0123456789ABCDEF'
+         LG    R4,=XL8'0000000003020100'
+         BRASL R14,LTBPRM
+         BCHK  0000000089ABCDEF,'ZBT04 bperm did not name four bytes'
+         LG    R2,=XL8'0123456789ABCDEF'
+         LG    R4,=XL8'0000000007060504'
+         BRASL R14,LTBPRM
+         BCHK  0000000001234567,'ZBT04 bperm missed the high operand'
+         LG    R2,=XL8'0123456789ABCDEF'
+         LG    R4,=XL8'000000000C0D0908'
+         BRASL R14,LTBPRM
+         BCHK  0000000000FFFFFF,'ZBT05 bperm spread the wrong sign'
+         LG    R2,=XL8'0123456789ABCDEF'
+         LG    R4,=XL8'000000000B0A0100'
+         BRASL R14,LTBPRM
+         BCHK  000000000000CDEF,'ZBT05 bperm spread a clear sign'
+BDONE    DS    0H
+         LTR   R8,R8
+         BNZ   BBAD
+         LTZWTO 'z bits: all five pass'
+         B     BOUT
+BBAD     DS    0H
+         LTZWTO 'z bits: FAILURES ABOVE'
+BOUT     DS    0H
+         LTZEXIT
+         LTZBITS
+         LTZREGS
+         LTORG
+         END

@@ -1,0 +1,28 @@
+# Two writes to one location at group scope, with an agent scope release and
+# acquire between them so the second thread's write causally follows the first
+# thread's. Once the threads are in different groups the two writes do not
+# include each other's scope, so AMD leaves them unordered and the writer may
+# read its own location back as the other thread's value. PTX orders the same
+# pair through causality and forbids that. This is the one shape where the two
+# models part on the tests here, so it is the one worth running on a card.
+
+isa     mm
+format  litmus
+source  latimer
+
+test    cochain
+place   samewave samegroup crossgroup
+
+loc     x  global
+loc     f  global
+init    x  0
+init    f  0
+
+p0      st  x, 1     relaxed group
+p0      st  f, 1     release agent
+
+p1      ld  r0, f    acquire agent
+p1      st  x, 2     relaxed group
+p1      ld  r1, x    relaxed group
+
+exists  p1:r0 = 1 and p1:r1 = 1

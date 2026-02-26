@@ -1,0 +1,25 @@
+# Store buffering with every operation sequentially consistent and no fence
+# anywhere. Release and acquire alone leave both reads answering zero; a total
+# order over the sequentially consistent operations themselves takes it away.
+# PTX gives ld and st no sc form, so the PTX model is not asked this one.
+
+isa     mm
+format  litmus
+source  latimer
+model   gcn
+
+test    sbsc
+place   samewave samegroup crossgroup
+
+loc     x  global
+loc     y  global
+init    x  0
+init    y  0
+
+p0      st  x, 1     sc system
+p0      ld  r0, y    sc system
+
+p1      st  y, 1     sc system
+p1      ld  r1, x    sc system
+
+exists  p0:r0 = 0 and p1:r1 = 0

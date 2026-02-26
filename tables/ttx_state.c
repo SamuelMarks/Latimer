@@ -1,0 +1,261 @@
+/* Generated from spec/ttx/state.spec by gen/ltgen.ml. Do not edit. */
+/* The numbers came out of cfg_defines.h, not out of anyone's head. */
+
+#include "lt_ttx.h"
+
+const char *const lt_ttx_stsrc = "tt-isa-documentation@9600a914b59e03ed4a8701aa22aba145a58ead6f,tt-metal@81989dcdb8f9b340c932ae7a71a346f4f08703eb";
+
+const char *const lt_ttx_stnm[] = {
+    "stateid",
+    "dstoff",
+    "amodset",
+    "amod0",
+    "amod1",
+    "amod2",
+    "amod3",
+    "amod4",
+    "amod5",
+    "amod6",
+    "amod7",
+    "bias0",
+    "bias1",
+    "bias2",
+    "bias3",
+    "bias4",
+    "bias5",
+    "bias6",
+    "bias7",
+    "sfpfmte",
+    "sfpfmtb",
+    "spincr",
+    "srcbovr",
+    "srcbval",
+    "srcb1",
+    "fp32en",
+    "dstbase",
+    "spbase",
+    "swzl32",
+    "remap",
+    "rwcdst",
+    "rwcdcr",
+    "rwcsp",
+    "rwcxb",
+    "rdcolx",
+    "wrcolx",
+    "blkrd",
+    "blkwr",
+    "destidx",
+};
+
+const char *const lt_ttx_cvnm[] = {
+    "srcb",
+    "fp16",
+    "bf16",
+    "fp32",
+    "sm8",
+    "raw",
+    "hi",
+    "sm16",
+    "all",
+    "zero",
+    "fp32sm",
+    "sm11c",
+    "rawlo",
+    "rawhi",
+    "sm9",
+    "sm11",
+    "tofp16",
+    "tobf16",
+    "tofp32",
+    "enc32",
+    "sm11f",
+    "lo",
+    "raw32",
+    "tosm16",
+    "rot32",
+    "tosm32",
+    "hi16s",
+};
+
+const lt_tst_t lt_ttx_st[][LT_TS_COUNT] = {
+    { /* LT_T_UNK */
+        { LT_TB_NONE,    -1,  0u, 0x00000000u },
+        { LT_TB_NONE,    -1,  0u, 0x00000000u },
+        { LT_TB_NONE,    -1,  0u, 0x00000000u },
+        { LT_TB_NONE,    -1,  0u, 0x00000000u },
+        { LT_TB_NONE,    -1,  0u, 0x00000000u },
+        { LT_TB_NONE,    -1,  0u, 0x00000000u },
+        { LT_TB_NONE,    -1,  0u, 0x00000000u },
+        { LT_TB_NONE,    -1,  0u, 0x00000000u },
+        { LT_TB_NONE,    -1,  0u, 0x00000000u },
+        { LT_TB_NONE,    -1,  0u, 0x00000000u },
+        { LT_TB_NONE,    -1,  0u, 0x00000000u },
+        { LT_TB_NONE,    -1,  0u, 0x00000000u },
+        { LT_TB_NONE,    -1,  0u, 0x00000000u },
+        { LT_TB_NONE,    -1,  0u, 0x00000000u },
+        { LT_TB_NONE,    -1,  0u, 0x00000000u },
+        { LT_TB_NONE,    -1,  0u, 0x00000000u },
+        { LT_TB_NONE,    -1,  0u, 0x00000000u },
+        { LT_TB_NONE,    -1,  0u, 0x00000000u },
+        { LT_TB_NONE,    -1,  0u, 0x00000000u },
+        { LT_TB_NONE,    -1,  0u, 0x00000000u },
+        { LT_TB_NONE,    -1,  0u, 0x00000000u },
+        { LT_TB_NONE,    -1,  0u, 0x00000000u },
+        { LT_TB_NONE,    -1,  0u, 0x00000000u },
+        { LT_TB_NONE,    -1,  0u, 0x00000000u },
+        { LT_TB_NONE,    -1,  0u, 0x00000000u },
+        { LT_TB_NONE,    -1,  0u, 0x00000000u },
+        { LT_TB_NONE,    -1,  0u, 0x00000000u },
+        { LT_TB_NONE,    -1,  0u, 0x00000000u },
+        { LT_TB_NONE,    -1,  0u, 0x00000000u },
+        { LT_TB_NONE,    -1,  0u, 0x00000000u },
+        { LT_TB_NONE,    -1,  0u, 0x00000000u },
+        { LT_TB_NONE,    -1,  0u, 0x00000000u },
+        { LT_TB_NONE,    -1,  0u, 0x00000000u },
+        { LT_TB_NONE,    -1,  0u, 0x00000000u },
+        { LT_TB_NONE,    -1,  0u, 0x00000000u },
+        { LT_TB_NONE,    -1,  0u, 0x00000000u },
+        { LT_TB_NONE,    -1,  0u, 0x00000000u },
+        { LT_TB_NONE,    -1,  0u, 0x00000000u },
+        { LT_TB_NONE,    -1,  0u, 0x00000000u },
+    },
+    { /* LT_T_WORMHOLE */
+        { LT_TB_THD,     0,  0u, 0x00000001u },
+        { LT_TB_THD,     1,  0u, 0x00000FFFu },
+        { LT_TB_THD,     2,  0u, 0x00000001u },
+        { LT_TB_THD,    23,  0u, 0x0000FFFFu },
+        { LT_TB_THD,    24,  0u, 0x0000FFFFu },
+        { LT_TB_THD,    25,  0u, 0x0000FFFFu },
+        { LT_TB_THD,    26,  0u, 0x0000FFFFu },
+        { LT_TB_THD,    27,  0u, 0x0000FFFFu },
+        { LT_TB_THD,    28,  0u, 0x0000FFFFu },
+        { LT_TB_THD,    29,  0u, 0x0000FFFFu },
+        { LT_TB_THD,    30,  0u, 0x0000FFFFu },
+        { LT_TB_THD,    48,  0u, 0x0000FFFFu },
+        { LT_TB_THD,    49,  0u, 0x0000FFFFu },
+        { LT_TB_THD,    50,  0u, 0x0000FFFFu },
+        { LT_TB_THD,    51,  0u, 0x0000FFFFu },
+        { LT_TB_THD,    52,  0u, 0x0000FFFFu },
+        { LT_TB_THD,    53,  0u, 0x0000FFFFu },
+        { LT_TB_THD,    54,  0u, 0x0000FFFFu },
+        { LT_TB_THD,    55,  0u, 0x0000FFFFu },
+        { LT_TB_NONE,    -1,  0u, 0x00000000u },
+        { LT_TB_NONE,    -1,  0u, 0x00000000u },
+        { LT_TB_NONE,    -1,  0u, 0x00000000u },
+        { LT_TB_CFG,     0,  9u, 0x00000200u },
+        { LT_TB_CFG,     0,  5u, 0x000001E0u },
+        { LT_TB_CFG,     1, 21u, 0x01E00000u },
+        { LT_TB_CFG,     1, 30u, 0x40000000u },
+        { LT_TB_CFG,     6,  0u, 0x0000FFFFu },
+        { LT_TB_NONE,    -1,  0u, 0x00000000u },
+        { LT_TB_NONE,    -1,  0u, 0x00000000u },
+        { LT_TB_NONE,    -1,  0u, 0x00000000u },
+        { LT_TB_RWC,     0,  0u, 0x000003FFu },
+        { LT_TB_RWC,     0,  0u, 0x000003FFu },
+        { LT_TB_NONE,    -1,  0u, 0x00000000u },
+        { LT_TB_RWC,     0,  0u, 0x00000001u },
+        { LT_TB_LAN,     0,  0u, 0x00000001u },
+        { LT_TB_LAN,     0,  0u, 0x00000001u },
+        { LT_TB_LAN,     0,  0u, 0x00000001u },
+        { LT_TB_LAN,     0,  0u, 0x00000001u },
+        { LT_TB_LAN,     0,  0u, 0x00000001u },
+    },
+    { /* LT_T_BLACKHOLE */
+        { LT_TB_THD,     0,  0u, 0x00000001u },
+        { LT_TB_THD,     1,  0u, 0x00000FFFu },
+        { LT_TB_NONE,    -1,  0u, 0x00000000u },
+        { LT_TB_THD,    28,  0u, 0x0000FFFFu },
+        { LT_TB_THD,    29,  0u, 0x0000FFFFu },
+        { LT_TB_THD,    30,  0u, 0x0000FFFFu },
+        { LT_TB_THD,    31,  0u, 0x0000FFFFu },
+        { LT_TB_THD,    32,  0u, 0x0000FFFFu },
+        { LT_TB_THD,    33,  0u, 0x0000FFFFu },
+        { LT_TB_THD,    34,  0u, 0x0000FFFFu },
+        { LT_TB_THD,    35,  0u, 0x0000FFFFu },
+        { LT_TB_THD,    47,  0u, 0x0000FFFFu },
+        { LT_TB_THD,    48,  0u, 0x0000FFFFu },
+        { LT_TB_THD,    49,  0u, 0x0000FFFFu },
+        { LT_TB_THD,    50,  0u, 0x0000FFFFu },
+        { LT_TB_THD,    51,  0u, 0x0000FFFFu },
+        { LT_TB_THD,    52,  0u, 0x0000FFFFu },
+        { LT_TB_THD,    53,  0u, 0x0000FFFFu },
+        { LT_TB_THD,    54,  0u, 0x0000FFFFu },
+        { LT_TB_THD,     4,  0u, 0x00000001u },
+        { LT_TB_THD,     4,  1u, 0x0000001Eu },
+        { LT_TB_THD,    36,  0u, 0x000003FFu },
+        { LT_TB_CFG,     0,  9u, 0x00000200u },
+        { LT_TB_CFG,     0,  5u, 0x000001E0u },
+        { LT_TB_CFG,     1, 21u, 0x01E00000u },
+        { LT_TB_CFG,     1, 30u, 0x40000000u },
+        { LT_TB_CFG,     6,  0u, 0x0000FFFFu },
+        { LT_TB_CFG,     7,  0u, 0x0000FFFFu },
+        { LT_TB_CFG,   220,  0u, 0x00000001u },
+        { LT_TB_CFG,   220,  1u, 0x00000002u },
+        { LT_TB_RWC,     0,  0u, 0x000003FFu },
+        { LT_TB_RWC,     0,  0u, 0x000003FFu },
+        { LT_TB_RWC,     0,  0u, 0x000003FFu },
+        { LT_TB_NONE,    -1,  0u, 0x00000000u },
+        { LT_TB_LAN,     0,  0u, 0x00000001u },
+        { LT_TB_LAN,     0,  0u, 0x00000001u },
+        { LT_TB_LAN,     0,  0u, 0x00000001u },
+        { LT_TB_LAN,     0,  0u, 0x00000001u },
+        { LT_TB_LAN,     0,  0u, 0x00000001u },
+    },
+};
+
+const lt_tdf_t lt_ttx_dfmt[][16] = {
+    { /* LT_T_UNK */
+        { 0u, 0u, LT_TD_SRCB, LT_TD_SRCB },
+        { 0u, 0u, LT_TD_SRCB, LT_TD_SRCB },
+        { 0u, 0u, LT_TD_SRCB, LT_TD_SRCB },
+        { 0u, 0u, LT_TD_SRCB, LT_TD_SRCB },
+        { 0u, 0u, LT_TD_SRCB, LT_TD_SRCB },
+        { 0u, 0u, LT_TD_SRCB, LT_TD_SRCB },
+        { 0u, 0u, LT_TD_SRCB, LT_TD_SRCB },
+        { 0u, 0u, LT_TD_SRCB, LT_TD_SRCB },
+        { 0u, 0u, LT_TD_SRCB, LT_TD_SRCB },
+        { 0u, 0u, LT_TD_SRCB, LT_TD_SRCB },
+        { 0u, 0u, LT_TD_SRCB, LT_TD_SRCB },
+        { 0u, 0u, LT_TD_SRCB, LT_TD_SRCB },
+        { 0u, 0u, LT_TD_SRCB, LT_TD_SRCB },
+        { 0u, 0u, LT_TD_SRCB, LT_TD_SRCB },
+        { 0u, 0u, LT_TD_SRCB, LT_TD_SRCB },
+        { 0u, 0u, LT_TD_SRCB, LT_TD_SRCB },
+    },
+    { /* LT_T_WORMHOLE */
+        {  0u,  0u, LT_TD_SRCB,      LT_TD_SRCB },    /* srcb */
+        { 16u, 16u, LT_TD_FP16,      LT_TD_TOFP16 },  /* fp16 */
+        { 16u, 16u, LT_TD_BF16,      LT_TD_TOBF16 },  /* bf16 */
+        { 32u, 32u, LT_TD_FP32,      LT_TD_TOFP32 },  /* fp32 */
+        { 32u, 32u, LT_TD_FP32,      LT_TD_ENC32 },   /* int32 */
+        { 16u, 16u, LT_TD_SM8,       LT_TD_SM11F },   /* int8 */
+        { 16u, 16u, LT_TD_RAW,       LT_TD_LO },      /* uint16 */
+        { 16u, 32u, LT_TD_HI,        LT_TD_RAW32 },   /* hi16 */
+        { 16u, 16u, LT_TD_SM16,      LT_TD_TOSM16 },  /* int16 */
+        { 16u, 32u, LT_TD_RAW,       LT_TD_ROT32 },   /* lo16 */
+        { 32u, 32u, LT_TD_ALL,       LT_TD_ALL },     /* i32all */
+        {  0u, 16u, LT_TD_ZERO,      LT_TD_ZERO },    /* zero */
+        { 32u, 32u, LT_TD_FP32SM,    LT_TD_TOSM32 },  /* i32sm */
+        { 16u, 16u, LT_TD_SM11C,     LT_TD_SM11F },   /* i8comp */
+        { 16u, 16u, LT_TD_RAWLO,     LT_TD_LO },      /* lo16o */
+        { 16u, 16u, LT_TD_RAWHI,     LT_TD_HI16S },   /* hi16o */
+    },
+    { /* LT_T_BLACKHOLE */
+        {  0u,  0u, LT_TD_SRCB,      LT_TD_SRCB },    /* srcb */
+        { 16u, 16u, LT_TD_FP16,      LT_TD_TOFP16 },  /* fp16 */
+        { 16u, 16u, LT_TD_BF16,      LT_TD_TOBF16 },  /* bf16 */
+        { 32u, 32u, LT_TD_FP32,      LT_TD_TOFP32 },  /* fp32 */
+        { 32u, 32u, LT_TD_FP32,      LT_TD_ENC32 },   /* int32 */
+        { 16u, 16u, LT_TD_SM9,       LT_TD_SM11F },   /* int8 */
+        { 16u, 16u, LT_TD_RAW,       LT_TD_LO },      /* uint16 */
+        { 16u, 32u, LT_TD_HI,        LT_TD_RAW32 },   /* hi16 */
+        { 16u, 16u, LT_TD_SM16,      LT_TD_TOSM16 },  /* int16 */
+        { 16u, 32u, LT_TD_RAW,       LT_TD_ROT32 },   /* lo16 */
+        { 32u, 32u, LT_TD_ALL,       LT_TD_ALL },     /* i32all */
+        {  0u, 16u, LT_TD_ZERO,      LT_TD_ZERO },    /* zero */
+        { 32u, 32u, LT_TD_FP32,      LT_TD_ENC32 },   /* i32sm */
+        { 16u, 16u, LT_TD_SM11,      LT_TD_SM11F },   /* i8comp */
+        { 16u, 16u, LT_TD_RAWLO,     LT_TD_LO },      /* lo16o */
+        { 16u, 16u, LT_TD_RAWHI,     LT_TD_HI16S },   /* hi16o */
+    },
+};

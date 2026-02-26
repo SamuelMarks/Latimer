@@ -1,0 +1,75 @@
+# The PTX memory consistency model, transcribed from chapter 8. Every rule
+# names the section it came from, so the transcription can be checked against
+# the document rather than trusted.
+#
+# The engine supplies po, posloc, rf, co, fr, sloc, sthd, ovlap, reach, neq, dep
+# and the sets, and chooses rf, co and fsc per candidate execution. [S] is the
+# identity relation on a set, ; is composition, + is transitive closure, ~ is
+# inverse.
+
+isa     mm
+format  model
+source  ptx-isa
+
+# 8.5 says outright that the warp is not a scope and that the CTA is the
+# smallest collection of threads that is one, so the bottom two rungs of the
+# scope ladder have no PTX name and a test that reaches for one goes
+# unanswered here rather than being answered with a scope PTX cannot say.
+
+scope   group cluster agent system
+order   weak relaxed acquire release acqrel sc
+
+# Same thread, or both strong with scopes that reach each other. Overlap is
+# required only when both are memory operations, which is what ovlap holds,
+# so two fences can be morally strong without a location between them.   8.7
+
+rel  ms       (sthd | ([strong] ; reach ; [strong])) & ovlap
+
+rel  com      rf | co | fr                                            # 8.9.7
+
+rel  obs      (ms & rf) | ((ms & rf) ; ([rmw] ; (ms & rf))+)          # 8.9.2
+
+rel  relpat   [rel_]
+            | ([rel_ | acqrel] ; posloc ; [strongw])
+            | ([relfence] ; po ; [strongw])                           # 8.8
+
+rel  acqpat   [acq_]
+            | ([strongr] ; posloc ; [acq_])
+            | ([strongr] ; po ; [acqfence])                           # 8.8
+
+# A release pattern synchronises with an acquire pattern when a write in the
+# first precedes a read in the second in observation order and the ends are
+# morally strong. Morally strong fence.sc pairs synchronise through fsc. 8.9.4
+
+rel  sync     (relpat ; obs ; acqpat) | (fsc & ms)
+
+rel  cause    (po | sync)+                                            # 8.9.5
+
+# Coherence order is partial. Two overlapping writes are related in it exactly
+# when they are morally strong or related in causality order, so a pair in a
+# data-race is unrelated and the order is partial for that reason. 8.2.6 runs
+# the initial write before any thread, which relates it to every write it
+# overlaps.                                                       8.9.6, 8.2.6
+
+rel  wwloc    ww & sloc & neq
+rel  corel    ((ms | cause | cause~) & wwloc) | ([initw] ; wwloc)
+rel  cosym    co | co~
+
+# The axioms. Coherence and Fence-SC are inclusions rather than acyclicity,
+# because both say one order may not contradict another rather than that a
+# cycle is forbidden.
+
+subset       co                       corel          coshape          # 8.9.6
+subset       corel                    cosym          cowhole          # 8.9.6
+subset       (cause & ww & sloc)      co             coherence        # 8.10.1
+subset       (cause & scfpair & ms)   fsc            fencesc          # 8.10.2
+empty        (rmw & (fr ; co))                       atomicity        # 8.10.3
+acyclic      ((po & sloc) | (com & ms))              scperloc         # 8.10.5
+irreflexive  (rf ; cause)                            causeread        # 8.10.6
+irreflexive  (fr ; cause)                            causeco          # 8.10.6
+
+# 8.10.4 states No Thin Air in prose rather than as a relation, and names
+# LB+deps as the test that exercises it. This is the usual rendering of that
+# prose and is the one rule here that is derived rather than transcribed.
+
+acyclic      (rf | dep)                              nothinair        # 8.10.4

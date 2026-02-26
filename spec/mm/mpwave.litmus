@@ -1,0 +1,25 @@
+# Message passing with the release and the acquire at wavefront scope. The pair
+# should synchronise while both threads are lanes of one wave and stop once
+# they are not. PTX 8.5 says the warp is not a scope, so the PTX model is not
+# asked this one.
+
+isa     mm
+format  litmus
+source  latimer
+model   gcn
+
+test    mpwave
+place   samewave samegroup crossgroup
+
+loc     x  global
+loc     f  global
+init    x  0
+init    f  0
+
+p0      st  x, 1     relaxed wave
+p0      st  f, 1     release wave
+
+p1      ld  r0, f    acquire wave
+p1      ld  r1, x    relaxed wave
+
+exists  p1:r0 = 1 and p1:r1 = 0

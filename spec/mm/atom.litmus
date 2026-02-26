@@ -1,0 +1,19 @@
+# Two atomic increments on one location. Whatever order they take, both read
+# what the other left, so the location ends at two. An execution where either
+# reads the initial value and still commits is what the atomicity axiom rules
+# out. PTX gives this test beside that axiom.
+
+isa     mm
+format  litmus
+source  latimer
+
+test    atom
+place   samewave samegroup crossgroup
+
+loc     x  global
+init    x  0
+
+p0      rmw add r0, x, 1    relaxed system
+p1      rmw add r1, x, 1    relaxed system
+
+exists  p0:r0 = 0 and p1:r1 = 0

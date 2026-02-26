@@ -1,0 +1,31 @@
+# Message passing with the ordering in a fence instead of on the accesses. The
+# shape and the condition are mp's, and the answer should be mp's, because a
+# release fence before the flag store and an acquire fence after the flag load
+# make the same pair.
+#
+# It exists because mp cannot run on a card here. The NVIDIA host has no
+# strength field for an acquire or a release on an access and refuses one by
+# name, so mp is measured against the model and never against silicon. A fence
+# it can emit, so this one runs.
+
+isa     mm
+format  litmus
+source  latimer
+
+test    mpfence
+place   samewave samegroup crossgroup
+
+loc     x  global
+loc     f  global
+init    x  0
+init    f  0
+
+p0      st  x, 1     relaxed agent
+p0      fence release agent
+p0      st  f, 1     relaxed agent
+
+p1      ld  r0, f    relaxed agent
+p1      fence acquire agent
+p1      ld  r1, x    relaxed agent
+
+exists  p1:r0 = 1 and p1:r1 = 0

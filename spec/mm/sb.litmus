@@ -1,0 +1,24 @@
+# Store buffering. Each thread stores to its own location and then reads the
+# other's. No interleaving of the two threads leaves both reads answering
+# zero, so observing it means a store sat somewhere the other thread could
+# not see while the load went ahead.
+
+isa     mm
+format  litmus
+source  latimer
+
+test    sb
+place   samewave samegroup crossgroup
+
+loc     x  global
+loc     y  global
+init    x  0
+init    y  0
+
+p0      st  x, 1     relaxed agent
+p0      ld  r0, y    relaxed agent
+
+p1      st  y, 1     relaxed agent
+p1      ld  r1, x    relaxed agent
+
+exists  p0:r0 = 0 and p1:r1 = 0

@@ -1,0 +1,56 @@
+# mes 11.0: the API frames mes_v11_0.c writes and the scheduler answers.
+header include/mes_v11_api_def.h
+
+type hdr        union MES_API_HEADER          u32All
+bit  hdr        type
+bit  hdr        opcode
+bit  hdr        dwsize
+type status     struct MES_API_STATUS         api_completion_fence_addr api_completion_fence_value
+type hwrsrc     union MESAPI_SET_HW_RESOURCES header vmid_mask_mmhub vmid_mask_gfxhub gds_size paging_vmid compute_hqd_mask gfx_hqd_mask sdma_hqd_mask aggregated_doorbells g_sch_ctx_gpu_mc_ptr query_status_fence_gpu_mc_ptr gc_base mmhub_base osssys_base api_status oversubscription_timer doorbell_info event_intr_history_gpu_mc_ptr timestamp
+bit  hwrsrc     disable_reset
+bit  hwrsrc     use_different_vmid_compute
+bit  hwrsrc     disable_mes_log
+bit  hwrsrc     enable_reg_active_poll
+bit  hwrsrc     enable_level_process_quantum_check
+bit  hwrsrc     limit_single_process
+bit  hwrsrc     enable_lr_compute_wa
+bit  hwrsrc     enable_mes_event_int_logging
+type hwrsrc1    union MESAPI_SET_HW_RESOURCES_1 header api_status timestamp mes_info_ctx_mc_addr mes_info_ctx_size cleaner_shader_fence_mc_addr
+bit  hwrsrc1    enable_mes_info_ctx
+type addq       union MESAPI__ADD_QUEUE       header process_id page_table_base_addr process_va_start process_va_end process_quantum process_context_addr gang_quantum gang_context_addr inprocess_gang_priority gang_global_priority_level doorbell_offset mqd_addr wptr_addr h_context h_queue queue_type gds_base gds_size gws_base gws_size oa_mask trap_handler_addr vm_context_cntl api_status tma_addr sch_id timestamp pipe_id queue_id
+bit  addq       paging
+bit  addq       debug_vmid
+bit  addq       is_kfd_process
+bit  addq       trap_en
+bit  addq       is_aql_queue
+bit  addq       skip_process_ctx_clear
+bit  addq       map_legacy_kq
+bit  addq       exclusively_scheduled
+bit  addq       map_kiq_utility_queue
+bit  addq       is_tmz_queue
+type remq       union MESAPI__REMOVE_QUEUE    header doorbell_offset gang_context_addr api_status pipe_id queue_id tf_addr tf_data queue_type
+bit  remq       unmap_legacy_gfx_queue
+bit  remq       unmap_kiq_utility_queue
+bit  remq       preempt_legacy_gfx_queue
+bit  remq       unmap_legacy_queue
+type query      union MESAPI__QUERY_MES_STATUS header mes_healthy api_status
+type misc       union MESAPI__MISC            header opcode api_status write_reg read_reg wait_reg_mem set_shader_debugger change_config
+type wreg       struct WRITE_REG              reg_offset reg_value
+type rreg       struct READ_REG               reg_offset buffer_addr
+type wrm        struct WAIT_REG_MEM           op reference mask reg_offset1 reg_offset2
+type sched      union MESAPI__SET_SCHEDULING_CONFIG header grace_period_other_levels process_quantum_for_level process_grace_period_same_level normal_yield_percent api_status
+type suspend    union MESAPI__SUSPEND         header gang_context_addr suspend_fence_addr suspend_fence_value api_status
+type resume     union MESAPI__RESUME          header gang_context_addr api_status
+type reset      union MESAPI__RESET           header gang_context_addr doorbell_offset queue_type api_status
+
+enum MES_SCH_API_OPCODE
+enum MESAPI_MISC_OPCODE
+enum MES_QUEUE_TYPE
+enum MES_API_TYPE
+enum WRM_OPERATION
+enum MES_AMD_PRIORITY_LEVEL
+const API_FRAME_SIZE_IN_DWORDS
+const MES_MAX_HWIP_SEGMENT
+const MAX_COMPUTE_PIPES
+const MAX_GFX_PIPES
+const MAX_SDMA_PIPES

@@ -1,0 +1,43 @@
+# What src/be/sve emits for each rung of the two ladders.
+#
+# Read off lt_sve.c: dmb writes DMB SY whenever the scope is system, DMB ISHLD
+# for an acquire and DMB ISH otherwise, and nothing at all for weak or
+# relaxed; facc calls it before an access unless the access is an acquire and
+# after it unless it is a release. The access itself is a plain LDR or STR in
+# every case, so an acquire costs a barrier where LDAR would have done and a
+# release costs one where STLR would have done.
+#
+# This file is the emitter's behaviour and not the machine's, which is why it
+# is separate from spec/mm/aarch64.model. It is read from the source rather
+# than generated from it.
+
+isa     mm
+format  lower
+source  latimer
+model   aarch64
+
+# atom is an exclusive pair here, LDXR then STXR, and gen/ltherd.ml has one
+# event for a read-modify-write. Merging the two halves onto one node can only
+# make more cycles, so the answer would be narrower than the machine's and
+# would read as a proof without being one. The test goes unanswered instead.
+
+refuse  rmw
+
+hfen    dmbsy    sc       system
+hfen    dmbish   acqrel   agent
+hfen    dmbishld acquire  agent
+
+fence   weak     any     nofence
+fence   relaxed  any     nofence
+fence   any      system  dmbsy
+fence   acquire  any     dmbishld
+fence   any      any     dmbish
+
+acc     weak     any     nofence   relaxed system  nofence
+acc     relaxed  any     nofence   relaxed system  nofence
+acc     acquire  system  nofence   relaxed system  dmbsy
+acc     acquire  any     nofence   relaxed system  dmbishld
+acc     release  system  dmbsy     relaxed system  nofence
+acc     release  any     dmbish    relaxed system  nofence
+acc     any      system  dmbsy     relaxed system  dmbsy
+acc     any      any     dmbish    relaxed system  dmbish

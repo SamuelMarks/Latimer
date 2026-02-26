@@ -1,0 +1,30 @@
+# osssys 6.0.0: every register ih_v6_0.c and the gfx11 KFD glue name.
+block   ih 6 0 0
+offset  include/asic_reg/oss/osssys_6_0_0_offset.h
+mask    include/asic_reg/oss/osssys_6_0_0_sh_mask.h
+
+s range IH_VMID_0_LUT IH_VMID_15_LUT
+p range IH_VMID_0_LUT_MM IH_VMID_15_LUT_MM
+s IH_RB_BASE
+s IH_RB_BASE_HI
+s IH_RB_CNTL
+s IH_RB_RPTR
+s IH_RB_WPTR
+s IH_RB_WPTR_ADDR_LO
+s IH_RB_WPTR_ADDR_HI
+s IH_DOORBELL_RPTR
+p IH_RB_BASE_RING1
+p IH_RB_BASE_HI_RING1
+p IH_RB_CNTL_RING1
+p IH_RB_RPTR_RING1
+p IH_RB_WPTR_RING1
+p IH_DOORBELL_RPTR_RING1
+p IH_CHICKEN
+p IH_CLK_CTRL
+p IH_CNTL2
+p IH_INT_FLOOD_CNTL
+p IH_MEM_POWER_CTRL
+p IH_MSI_STORM_CTRL
+p IH_RING1_CLIENT_CFG_INDEX
+p IH_RING1_CLIENT_CFG_DATA
+p IH_STORM_CLIENT_LIST_CNTL

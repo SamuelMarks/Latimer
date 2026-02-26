@@ -1,0 +1,277 @@
+/*
+ * lt_gcn.h — AMDGCN front end.
+ *
+ * The target enum and the operand field enum are generated from
+ * spec/gcn, so release order and field identity live in the spec rather
+ * than in the order this header declares.
+ *
+ * (c) 2026 Zane Hambly.
+ */
+
+#ifndef LT_GCN_H
+#define LT_GCN_H
+
+#include "lt.h"
+#include "lt_ir.h"
+#include "lt_blk.h"
+#include "lt_prm.h"
+#include "lt_xdis.h"
+#include "gcn_tgt.h"
+#include "gcn_fld.h"
+#include "gcn_opmod.h"
+
+/* ---- Ceilings ---- */
+
+#define LT_MAX_GDW    3u
+#define LT_MAX_GMASK  16u
+#define LT_GS_WORDS   4u
+#define LT_GF_WORDS   (((uint32_t)LT_GF_COUNT + 63u) / 64u)
+#define LT_MAX_GNAME  16u
+
+/* ---- Instruction flags ---- */
+
+#define LT_F_BRANCH   0x01u
+#define LT_F_EXIT     0x02u
+#define LT_F_UNCOND   0x04u
+#define LT_F_DIVERGE  0x08u
+#define LT_F_WAIT     0x10u
+#define LT_F_REL      0x20u
+
+/* ---- Operand modifier tables ---- */
+
+typedef struct {
+    uint8_t     fld;
+    uint32_t    lo;
+    uint32_t    hi;
+    uint32_t    sub;
+    uint8_t     prm;
+    uint8_t     tlo;
+    uint8_t     thi;
+} lt_gdpp_t;
+
+typedef struct {
+    const char *name;
+    uint8_t     code;
+    uint8_t     off;
+    uint8_t     wid;
+} lt_gsel_t;
+
+extern const lt_gdpp_t   lt_gcn_dpp[];
+extern const uint32_t    lt_gcn_dppn;
+extern const lt_gsel_t   lt_gcn_sel[];
+extern const uint32_t    lt_gcn_seln;
+extern const char *const lt_gcn_dsrc;
+
+/* ---- Generated table entry ---- */
+
+typedef struct {
+    uint16_t    op;
+    uint8_t     lo;
+    uint8_t     hi;
+    uint32_t    flags;
+    uint32_t    pmask;
+    uint32_t    pval;
+    const char *mnem;
+    const char *fmt;
+} lt_gi_t;
+
+/* ---- Generated tables ---- */
+
+typedef struct {
+    uint8_t     id;
+    uint8_t     hi;
+    uint8_t     lo;
+} lt_gfld_t;
+
+typedef struct {
+    uint32_t    mask;
+    uint32_t    sig;
+    uint32_t    opn;
+    uint32_t    oplo;
+    uint32_t    stride;
+    uint32_t    xbase;
+    uint32_t    fbase;
+    uint32_t    nfld;
+    uint8_t     tgt;
+    uint8_t     ndw;
+    const char *name;
+    const char *src;
+} lt_gfmt_t;
+
+extern const char *const lt_gcn_fnm[];
+extern const lt_gfld_t lt_gcn_fld[];
+extern const lt_gfmt_t lt_gcn_fmt[];
+extern const uint32_t  lt_gcn_fmtn;
+extern const lt_gi_t   lt_gcn_ins[];
+extern const uint32_t  lt_gcn_insn;
+
+extern const int16_t   lt_gcn_idx[];
+
+/* ---- What a source operand value is called ---- */
+
+typedef struct {
+    uint16_t    lit;
+    uint16_t    sgpr;
+    uint16_t    vbase;
+    uint16_t    vgpr;
+} lt_gopr_t;
+
+typedef struct {
+    uint16_t    v;
+    uint8_t     lo;
+    uint8_t     hi;
+    const char *nm;
+} lt_gonm_t;
+
+extern const char *const lt_gcn_tnm[];
+extern const lt_gopr_t   lt_gcn_opr[];
+extern const lt_gonm_t   lt_gcn_onm[];
+extern const uint32_t    lt_gcn_onmn;
+extern const char *const lt_gcn_osrc;
+
+extern const char *const lt_gcn_imod[];
+extern const uint32_t    lt_gcn_imodn;
+extern const lt_lstep_t  lt_gcn_lstep[];
+extern const lt_lrule_t  lt_gcn_lrule[];
+extern const uint32_t    lt_gcn_lrulen;
+extern const char *const lt_gcn_lsrc;
+
+/* ---- Kernel argument kinds ---- */
+
+typedef struct {
+    const char *name;
+    lt_kkind_t  kind;
+} lt_gkind_t;
+
+extern const lt_gkind_t  lt_gcn_kind[];
+extern const uint32_t    lt_gcn_kindn;
+extern const char *const lt_gcn_ksrc;
+
+/* ---- What a wait or cache instruction is worth ---- */
+
+#define LT_GM_ANY   0u
+#define LT_GM_NONE  1u
+#define LT_GM_SC0   2u
+#define LT_GM_SC1   3u
+#define LT_GM_BOTH  4u
+#define LT_GM_GLC   5u
+#define LT_GM_DLC   6u
+#define LT_GM_GD    7u
+#define LT_GM_CU    8u
+#define LT_GM_SE    9u
+#define LT_GM_DEV   10u
+#define LT_GM_SYS   11u
+
+typedef struct {
+    const char *name;
+    uint8_t     lo;
+    uint8_t     hi;
+    uint8_t     bits;
+    uint8_t     ord;
+    uint8_t     scp;
+} lt_gmem_t;
+
+extern const lt_gmem_t   lt_gcn_mem[];
+extern const uint32_t    lt_gcn_memn;
+
+/* ---- What an access is worth ---- */
+
+#define LT_GK_LOAD  0u
+#define LT_GK_STORE 1u
+#define LT_GK_ATOM  2u
+
+#define LT_GA_VMEM  0u
+#define LT_GA_LDS   1u
+
+typedef struct {
+    uint8_t     kind;
+    uint8_t     space;
+    uint8_t     lo;
+    uint8_t     hi;
+    uint8_t     bits;
+    uint8_t     ord;
+    uint8_t     scp;
+} lt_gacc_t;
+
+extern const lt_gacc_t   lt_gcn_acc[];
+extern const uint32_t    lt_gcn_accn;
+
+/* ---- Decoded instruction ---- */
+
+typedef struct {
+    const char *mnem;
+    const char *fmt;
+    uint32_t    op;
+    uint32_t    flags;
+    int32_t     simm;
+    uint32_t    len;
+    uint32_t    lit;
+    uint64_t    has[LT_GF_WORDS];
+    uint32_t    f[LT_GF_COUNT];
+    uint8_t     fw[LT_GF_COUNT];
+} lt_inst_t;
+
+/* ---- What hardware puts in the user SGPRs before the first instruction ---- */
+
+typedef enum {
+    LT_GU_PSB = 0,
+    LT_GU_DISP,
+    LT_GU_QUEUE,
+    LT_GU_KARG,
+    LT_GU_DID,
+    LT_GU_FSI,
+    LT_GU_PSS,
+    LT_GU_COUNT
+} lt_gusgpr_t;
+
+#define LT_GU_NONE 0xFFFFFFFFu
+
+/* ---- Kernel descriptor ---- */
+
+typedef struct {
+    uint32_t    code;
+    uint32_t    size;
+    uint32_t    kprop;
+    uint32_t    rsrc1;
+    uint32_t    rsrc2;
+    uint32_t    kargsz;
+    uint32_t    groupsz;
+    uint32_t    privsz;
+} lt_gkd_t;
+
+/* ---- Lowering state ---- */
+
+typedef struct {
+    lt_blk_t   *b;
+    lt_vmap_t  *vm;
+    lt_gtgt_t   tgt;
+    int32_t     mask[LT_MAX_GMASK];
+    uint32_t    nmask;
+    uint8_t     pdep[LT_MAX_GMASK];
+    uint32_t    ndep;
+    uint32_t    sm[LT_GS_WORDS];
+    lt_xtg_t    tg;
+    uint8_t     ieee;
+} lt_glow_t;
+
+/* ---- src/fe/gcn ---- */
+
+lt_gtgt_t lt_gtgt(uint32_t eflags);
+lt_res_t  lt_gdec(lt_inst_t *out, const uint32_t *w, uint32_t n, lt_gtgt_t tgt);
+uint32_t  lt_gxlit(const lt_gfmt_t *f, const lt_inst_t *i);
+int       lt_gxsrc(uint32_t id);
+int       lt_ghas(const lt_inst_t *i, lt_gfid_t f);
+void      lt_gset(lt_inst_t *i, uint32_t f);
+lt_res_t  lt_gkd(lt_gkd_t *kd, const lt_img_t *img, const char *name);
+lt_res_t  lt_gprm(lt_kprm_t *kp, const lt_img_t *img, const char *name);
+
+void      lt_glini(lt_glow_t *g, lt_blk_t *b, lt_vmap_t *vm, lt_gtgt_t tgt);
+lt_res_t  lt_glow(const lt_inst_t *i, lt_gtgt_t tgt, lt_lrule_t *out);
+lt_res_t  lt_glowx(const lt_glow_t *g, const lt_inst_t *i, lt_lrule_t *out);
+lt_res_t  lt_gemit(lt_glow_t *g, const lt_inst_t *i, uint32_t at);
+void      lt_gusr(const lt_gkd_t *kd, uint32_t *out);
+lt_res_t  lt_gpre(lt_glow_t *g, const lt_gkd_t *kd);
+lt_res_t  lt_gkern(lt_glow_t *g, const uint8_t *code, uint32_t size,
+                   const lt_gkd_t *kd);
+
+#endif

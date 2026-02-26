@@ -1,0 +1,367 @@
+         MACRO
+         LTZWAVE &STR=,&NL=,&WID=,&EXE=,&LST=,&BASE=
+.*  LTZWAVE -- the twelve cross-lane operations, planted once.
+.*
+.*  A wave machine answers ballot in one instruction because every lane
+.*  is live at once. This host runs one lane at a time, so the lanes
+.*  are rows of storage and the answer is a fold over them. Written
+.*  once here rather than unrolled into sixty-four copies per call.
+.*
+.*  The barrier in front of the call is what makes this legal: every
+.*  lane has reached it and written its source slot before any lane
+.*  comes back to fold them. src/be/z emits that, not this file.
+.*
+.*  Same answers as src/ir/lt_lane.c, which is what the other hosts
+.*  call. If the two ever disagree, one of them is wrong and the IR
+.*  is not.
+.*
+.*  Six things are true of the whole program, so they are assembled
+.*  in rather than passed:
+.*
+.*    STR   bytes one lane frame accounts for, so a wave spans WID
+.*          of them however they are arranged inside
+.*    NL    lanes the block runs
+.*    WID   how wide a wave is, the guest's answer and not the host's
+.*    EXE   byte offset of a lane's exec snapshot inside its frame
+.*    LST   bytes from one lane of a wave to the next. Equal to STR
+.*          when a lane owns a contiguous frame, and eight when the
+.*          frame is transposed and a value owns the contiguous run
+.*    BASE  lane zero's frame
+.*
+.*  In    R0  1 when the type is signed
+.*        R4  byte offset of the source value inside a lane frame
+.*        R5  byte offset of the lane index, shuffle and readlane only
+.*        R6  the type's width in bits
+.*        R11 the lane asking, the emitter's own lane counter
+.*  Out   R3  the answer
+.*  Link  R14
+.*  Clobbers R0-R7, R10 and R14. R8, R9 and R11-R15 are the
+.*  caller's and stay put. R15 in particular, because it is the
+.*  stack pointer everywhere but z/OS and this code is the same
+.*  code under both linkages.
+.*
+.*  A lane whose exec snapshot is zero takes no part: its ballot bit
+.*  is nought, it casts no vote, and it contributes the reduction's
+.*  identity. spec/ir/ops.spec closed that question and this is it.
+.*
+.*  Reductions fold downwards, last lane of the wave to first. All six
+.*  are associative and commutative so the direction is free, and
+.*  downwards costs one BRCT where upwards costs a compare.
+.*
+.*  Planted at most once however many times it is written.
+         GBLB  &LTZWAV1
+         AIF   (&LTZWAV1).DONE
+&LTZWAV1 SETB  1
+         BRC   15,LTZWEND
+LTZWSTR  EQU   0                   bytes one lane frame accounts for
+LTZWNL   EQU   8                   lanes the block runs
+LTZWWID  EQU   16                  how wide a wave is
+LTZWEXE  EQU   24                  where a lane keeps its exec snapshot
+LTZWLST  EQU   32                  bytes between two lanes of one wave
+LTZWBAS  EQU   40                  lane zero's frame
+LTZWMSK  EQU   48                  the type's width, as a mask
+LTZWSB   EQU   56                  its sign bit, nought when unsigned
+LTZWLNK  EQU   64                  where to go back to
+LTZWSRC  EQU   72                  where the source value sits
+LTZWLAN  EQU   80                  where the lane index sits
+*=====================================================================*
+*  The entry points. Each names itself, drops a code in R7 and falls  *
+*  into the common code. 0 to 3 fold a mask, 4 picks one lane, 5 and  *
+*  up reduce.                                                         *
+*=====================================================================*
+LTWEXE   LGHI  R7,0                readexec
+         BRC   15,LTZWGO
+LTWBAL   LGHI  R7,1                ballot
+         BRC   15,LTZWGO
+LTWANY   LGHI  R7,2                vany
+         BRC   15,LTZWGO
+LTWALL   LGHI  R7,3                vall
+         BRC   15,LTZWGO
+LTWSHF   LGHI  R7,4                shuffle and readlane
+         BRC   15,LTZWGO
+LTWADD   LGHI  R7,5                redadd
+         BRC   15,LTZWGO
+LTWAND   LGHI  R7,6                redand
+         BRC   15,LTZWGO
+LTWOR    LGHI  R7,7                redor
+         BRC   15,LTZWGO
+LTWXOR   LGHI  R7,8                redxor
+         BRC   15,LTZWGO
+LTWMIN   LGHI  R7,9                redmin
+         BRC   15,LTZWGO
+LTWFST   LGHI  R7,11               readfrst
+         BRC   15,LTZWGO
+LTWMAX   LGHI  R7,10               redmax
+*=====================================================================*
+*  Which lanes this fold reaches.                                     *
+*                                                                     *
+*  The wave is the guest's, so a fold covers the wave holding this    *
+*  lane and no other. The width is a power of two, so rounding a lane *
+*  down to its wave is an AND with the negated width rather than a    *
+*  divide. A block whose lane count is not a multiple of the width    *
+*  ends in a short wave, hence the clamp.                             *
+*=====================================================================*
+LTZWGO   DS    0H
+         LARL  R10,LTZWDAT
+         STG   R14,LTZWLNK(,R10)
+         STG   R4,LTZWSRC(,R10)
+         STG   R5,LTZWLAN(,R10)
+         LG    R4,LTZWWID(,R10)    how wide a wave is
+         LCGR  R1,R4               its two's complement, which for a
+         LGR   R2,R11              power of two clears the low bits
+         NGR   R2,R1               the first lane of this wave
+         LG    R5,LTZWNL(,R10)     lanes the block runs at all
+         SGR   R5,R2               how many sit at or past that one
+         LTGR  R5,R5
+         BRC   12,LTZWZ            none, so there is nothing to fold
+         CGR   R5,R4
+         BRC   4,LTZWGN
+         LGR   R5,R4               and never more than one wave
+LTZWGN   DS    0H
+         CGHI  R7,4
+         BRC   8,LTZWSHF           shuffle wants the span, not a fold
+         CGHI  R7,11
+         BRC   8,LTZWFST           and so does the lowest lane on
+*=====================================================================*
+*  The type's width as a mask, and its sign bit.                      *
+*                                                                     *
+*  Slots are doublewords whatever the type is, so a value arrives     *
+*  carrying whatever the last writer left above its own width. The    *
+*  mask here is what makes redadd.u8 wrap at eight bits rather than   *
+*  at sixty-four.                                                     *
+*                                                                     *
+*  The sign bit is nought for an unsigned type, and that one value    *
+*  turns the signed compare below into the unsigned one. Flipping the *
+*  top bit of the width maps signed order onto unsigned order, so     *
+*  redmin and redmax cost one compare rather than two shifts each.    *
+*=====================================================================*
+         LCGR  R1,R6
+         AGHI  R1,64               sixty-four less the type's width
+         LGHI  R14,-1
+         SRLG  R14,R14,0(R1)       all ones, cut to the width
+         STG   R14,LTZWMSK(,R10)
+         LGHI  R14,1
+         AGHI  R6,-1
+         SLLG  R14,R14,0(R6)       the top bit of that width
+         LCGR  R0,R0               one when signed spreads to all ones
+         NGR   R14,R0              and nought when it is not
+         STG   R14,LTZWSB(,R10)
+*  R2 walks the frames of the wave, last lane back to first, so the
+*  loop can count down on BRCT. R4 is the gap between two lanes of the
+*  wave, which is STR only when a lane's frame is contiguous.
+         LG    R4,LTZWSTR(,R10)    a lane frame's worth of bytes
+         MSGR  R2,R4
+         AG    R2,LTZWBAS(,R10)    this wave's first frame
+         LG    R4,LTZWLST(,R10)    and from one lane to the next
+         LGR   R14,R5
+         AGHI  R14,-1
+         MSGR  R14,R4
+         AGR   R2,R14              the last lane the fold reaches
+         CGHI  R7,3
+         BRC   2,LTZWRED
+*=====================================================================*
+*  LTWEXE, LTWBAL, LTWANY, LTWALL -- one bit per lane.                *
+*                                                                     *
+*  R0 collects the lanes that are on and R3 the lanes that voted yes. *
+*  Both are built by shifting in a bit at a time rather than by ORing *
+*  at bit k, which is what walking the wave backwards buys.           *
+*=====================================================================*
+         LGHI  R0,0
+         LGHI  R3,0
+LTZWBL   DS    0H
+         LG    R14,LTZWEXE(,R10)
+         LG    R14,0(R14,R2)       is that lane on
+         LTGR  R14,R14
+         BRC   8,LTZWB0            off, so no bit and no vote
+         LG    R14,LTZWSRC(,R10)
+         LG    R14,0(R14,R2)       what it said
+         LTGR  R14,R14
+         BRC   8,LTZWB1            on, but it voted no
+         LGHI  R1,1
+         LGHI  R14,1
+         BRC   15,LTZWB2
+LTZWB1   DS    0H
+         LGHI  R1,1
+         LGHI  R14,0
+         BRC   15,LTZWB2
+LTZWB0   DS    0H
+         LGHI  R1,0
+         LGHI  R14,0
+LTZWB2   DS    0H
+         SLLG  R0,R0,1
+         OGR   R0,R1
+         SLLG  R3,R3,1
+         OGR   R3,R14
+         SGR   R2,R4
+         BRCT  R5,LTZWBL
+*  R0 is readexec and R3 is ballot. The two votes are questions about
+*  the pair: did any active lane say yes, did every one of them.
+         CGHI  R7,1
+         BRC   8,LTZWRET           ballot, already in R3
+         CGHI  R7,0
+         BRC   8,LTZWEX
+         CGHI  R7,2
+         BRC   8,LTZWVAN
+*  vall. With no lane on this answers yes, which is the vacuous truth
+*  and what a wave machine does. If it ever looks like a bug it is not.
+         CGR   R3,R0
+         BRC   8,LTZWONE
+         LGHI  R3,0
+         BRC   15,LTZWRET
+LTZWEX   DS    0H
+         LGR   R3,R0
+         BRC   15,LTZWRET
+LTZWVAN  DS    0H
+         LTGR  R3,R3
+         BRC   8,LTZWZ
+LTZWONE  DS    0H
+         LGHI  R3,1
+         BRC   15,LTZWRET
+*=====================================================================*
+*  LTWSHF -- shuffle and readlane, which are the same question.       *
+*                                                                     *
+*  The lane index is this lane's own value taken as thirty-two bits,  *
+*  whatever type the operation carries. A lane the block does not     *
+*  reach reads nought rather than wrapping, and exec does not come    *
+*  into it: a lane may read a lane that is off.                       *
+*=====================================================================*
+LTZWSHF  DS    0H
+         LG    R4,LTZWSTR(,R10)
+         LGR   R6,R2
+         MSGR  R6,R4
+         AG    R6,LTZWBAS(,R10)    this wave's first frame
+         LG    R4,LTZWLST(,R10)
+         LGR   R14,R11
+         SGR   R14,R2              this lane, counted from that one
+         MSGR  R14,R4
+         AGR   R14,R6              this lane's own frame
+         LG    R1,LTZWLAN(,R10)
+         LG    R1,0(R1,R14)        the lane it asked for
+         LLGFR R1,R1
+         CGR   R1,R5
+         BRC   10,LTZWZ            past the end of the wave
+         MSGR  R1,R4               counted from the wave's first lane
+         AGR   R1,R6
+         LG    R14,LTZWSRC(,R10)
+         LG    R3,0(R14,R1)
+         BRC   15,LTZWRET
+*=====================================================================*
+*  LTWFST -- readfrst, the value in the lowest lane that is on.       *
+*                                                                     *
+*  Walks forward from the first lane of the wave and stops at the     *
+*  first exec bit that is set, which is the definition. With no lane  *
+*  on at all the answer is lane zero of the wave, which is what the   *
+*  RDNA4 pseudocode forces and why R3 is seeded before the walk       *
+*  rather than left at nought.                                        *
+*                                                                     *
+*  The read overrides the mask. Only the choice of lane respects it,  *
+*  so an off lane's slot is read rather than skipped.                 *
+*=====================================================================*
+LTZWFST  DS    0H
+         LG    R4,LTZWSTR(,R10)
+         LGR   R1,R2
+         MSGR  R1,R4
+         AG    R1,LTZWBAS(,R10)    the wave's first frame
+         LG    R4,LTZWLST(,R10)    and the step to the next lane of it
+         LG    R14,LTZWSRC(,R10)
+         LG    R3,0(R14,R1)        the answer with no lane on
+LTZWFL   DS    0H
+         LG    R14,LTZWEXE(,R10)
+         LG    R14,0(R14,R1)
+         LTGR  R14,R14
+         BRC   7,LTZWFT            on, so this is the lowest
+         AGR   R1,R4
+         BRCT  R5,LTZWFL
+         BRC   15,LTZWRET
+LTZWFT   DS    0H
+         LG    R14,LTZWSRC(,R10)
+         LG    R3,0(R14,R1)
+         BRC   15,LTZWRET
+*=====================================================================*
+*  LTWADD, LTWAND, LTWOR, LTWXOR, LTWMIN, LTWMAX.                     *
+*                                                                     *
+*  An off lane contributes the identity, which is what makes the fold *
+*  come out the same whether it is skipped or folded. Nought for add, *
+*  or and xor, all ones for and, and the type's own limit for min and *
+*  max. That last pair reads backwards and is right: the identity of  *
+*  a minimum is the largest value the type holds.                     *
+*=====================================================================*
+LTZWRED  DS    0H
+         LG    R3,LTZWMSK(,R10)
+         CGHI  R7,6
+         BRC   8,LTZWRL            redand keeps all ones
+         CGHI  R7,9
+         BRC   8,LTZWRMN
+         CGHI  R7,10
+         BRC   8,LTZWRMX
+         LGHI  R3,0                add, or and xor start at nought
+         BRC   15,LTZWRL
+LTZWRMN  DS    0H
+         LG    R1,LTZWSB(,R10)
+         LTGR  R1,R1
+         BRC   8,LTZWRL            unsigned, so all ones is the largest
+         SRLG  R3,R3,1             signed, so half of it is
+         BRC   15,LTZWRL
+LTZWRMX  DS    0H
+         LG    R3,LTZWSB(,R10)     the sign bit alone is the smallest
+LTZWRL   DS    0H
+         LG    R14,LTZWEXE(,R10)
+         LG    R14,0(R14,R2)
+         LTGR  R14,R14
+         BRC   8,LTZWRN            off, so the identity stands
+         LG    R14,LTZWSRC(,R10)
+         LG    R1,0(R14,R2)
+         NG    R1,LTZWMSK(,R10)    the value, cut to the type's width
+         CGHI  R7,5
+         BRC   8,LTZWFAD
+         CGHI  R7,6
+         BRC   8,LTZWFAN
+         CGHI  R7,7
+         BRC   8,LTZWFOR
+         CGHI  R7,8
+         BRC   8,LTZWFXO
+*  min and max. Flipping the sign bit puts signed order and unsigned
+*  order the same way round, so one unsigned compare serves both.
+         LG    R14,LTZWSB(,R10)
+         LGR   R0,R1
+         XGR   R0,R14              the value, ordered
+         XGR   R14,R3              the answer so far, ordered
+         CGHI  R7,9
+         BRC   8,LTZWFMN
+         CLGR  R0,R14
+         BRC   2,LTZWFTK           max takes the higher
+         BRC   15,LTZWRN
+LTZWFMN  DS    0H
+         CLGR  R0,R14
+         BRC   4,LTZWFTK           min takes the lower
+         BRC   15,LTZWRN
+LTZWFTK  DS    0H
+         LGR   R3,R1
+         BRC   15,LTZWRN
+LTZWFAD  DS    0H
+         AGR   R3,R1
+         NG    R3,LTZWMSK(,R10)    add is the one fold that can carry
+         BRC   15,LTZWRN
+LTZWFAN  DS    0H
+         NGR   R3,R1
+         BRC   15,LTZWRN
+LTZWFOR  DS    0H
+         OGR   R3,R1
+         BRC   15,LTZWRN
+LTZWFXO  DS    0H
+         XGR   R3,R1
+LTZWRN   DS    0H
+         SGR   R2,R4
+         BRCT  R5,LTZWRL
+         BRC   15,LTZWRET
+LTZWZ    DS    0H
+         LGHI  R3,0
+LTZWRET  DS    0H
+         LG    R14,LTZWLNK(,R10)
+         BR    R14
+         DS    0D
+LTZWDAT  DC    AD(&STR,&NL,&WID,&EXE,&LST,&BASE)
+         DS    5D                  mask, sign, link, source and lane
+LTZWEND  DS    0H
+.DONE    ANOP
+         MEND

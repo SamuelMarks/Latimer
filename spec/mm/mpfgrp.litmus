@@ -1,0 +1,29 @@
+# mpfence with both fences narrowed to group scope. Inside one group the pair
+# still synchronises; across two it cannot, because a scope that does not reach
+# the other thread makes no pair.
+#
+# The two together are what a fence carrying the wrong scope costs. They differ
+# in one word, they lower to the same instructions but for the scope field of
+# the barrier, and on a card the crossgroup run separates them.
+
+isa     mm
+format  litmus
+source  latimer
+
+test    mpfgrp
+place   samewave samegroup crossgroup
+
+loc     x  global
+loc     f  global
+init    x  0
+init    f  0
+
+p0      st  x, 1     relaxed agent
+p0      fence release group
+p0      st  f, 1     relaxed agent
+
+p1      ld  r0, f    relaxed agent
+p1      fence acquire group
+p1      ld  r1, x    relaxed agent
+
+exists  p1:r0 = 1 and p1:r1 = 0

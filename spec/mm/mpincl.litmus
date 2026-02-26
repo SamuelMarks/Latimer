@@ -1,0 +1,24 @@
+# Message passing with a system scope release and a group scope acquire. Scope
+# inclusion turns on the narrower of the two, so the pair should synchronise
+# inside one group and not across two, exactly as if both had been written at
+# group scope. Asking the release for more than it needs buys nothing.
+
+isa     mm
+format  litmus
+source  latimer
+
+test    mpincl
+place   samewave samegroup crossgroup
+
+loc     x  global
+loc     f  global
+init    x  0
+init    f  0
+
+p0      st  x, 1     relaxed group
+p0      st  f, 1     release system
+
+p1      ld  r0, f    acquire group
+p1      ld  r1, x    relaxed group
+
+exists  p1:r0 = 1 and p1:r1 = 0

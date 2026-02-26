@@ -1,0 +1,60 @@
+// lt_st1.sass — store 1.0f into out[threadIdx.x], hand written.
+//
+// The smallest kernel that does what a real one does: a special register, a
+// constant bank read for the parameter, a widening multiply for the address,
+// a global store and an exit. Assemble it with
+//
+//     ltas pythia/asm/lt_st1.sass > out.bin
+//
+// and you get sixteen bytes a line and nothing else, the container is
+// pythia/tools/mkcub's job.
+//
+// R1 is the stack pointer. Nothing spills, but every driver prologue opens
+// with it and leaving it out works right up until something calls.
+// c[0][0x28] is the top of this lane's local slab and c[0][0x160] is
+// parameter zero, found by probe and kept in spec/sass/cbank.spec. UR4:UR5
+// is the global window base from c[0][0x118], zero there since host
+// addresses are already flat, but the store still wants the register.
+//
+// Every line states its control word, since a wrong one hangs the warp
+// rather than giving a wrong answer. s2r sets barrier 0 and the imad64 that
+// reads R4 waits on it. Everything else is wrb=0x7 rdb=0x7, no barrier, with
+// a fixed stall. yld=0x1 is a hint to switch warps, set on lines that are
+// already waiting.
+
+// R1 = stack top. Fixed latency, four cycles is plenty.
+@PT mov.f5 c[0][0x28] dst=R1 quad=0xf {delay=0x2 yld=0x1 wrb=0x7 rdb=0x7 wtm=0x0 reuse=0x0}
+
+// R4 = threadIdx.x. 0x21 is lid.x per spec/sass/sregs.spec. Variable
+// latency, so it claims barrier 0.
+@PT s2r dst=R4 idx=0x21 {delay=0x1 yld=0x1 wrb=0x0 rdb=0x7 wtm=0x0 reuse=0x0}
+
+// R3 = 4, the element width, in a register since slot b goes to the
+// constant bank.
+@PT mov.f4 0x4 dst=R3 quad=0xf {delay=0x1 yld=0x1 wrb=0x7 rdb=0x7 wtm=0x0 reuse=0x0}
+
+// R5 = 1.0f.
+@PT mov.f4 0x3f800000 dst=R5 quad=0xf {delay=0x3 yld=0x0 wrb=0x7 rdb=0x7 wtm=0x0 reuse=0x0}
+
+// UR4:UR5 = the global window base, once per warp. ty=b64 makes it a pair.
+@PT uldc udst=UR4 cbo=0x118 cbi=0x0 ty=b64 ub=0x0 {delay=0x4 yld=0x0 wrb=0x7 rdb=0x7 wtm=0x0 reuse=0x0}
+
+// R2:R3 = param0 + R4 * 4. Form 3 has the constant bank in slot b, so it
+// reads R4 (a), R3 (c) and c[0][0x160] (b), and waits on barrier 0 for R4.
+@PT imad64.f3 R4, R3, c[0][0x160] dst=R2 pd=PT sgn=0x0 cneg=0x0 x=0x0 x1=P0 xn1=0x0 {delay=0x5 yld=0x0 wrb=0x7 rdb=0x7 wtm=0x1 reuse=0x0}
+
+// e=0x1 is a 64-bit address, ur=UR4 with ue=0x1 adds the uniform base, rb=R5
+// is the value. stg covers two opcodes at sm89 and .o986 is the one with a
+// uniform base.
+@PT stg.o986 ra=R2 e=0x1 ur=UR4 ue=0x1 rb=R5 off=0x0 ty=b32 ord=0x0 ev=0x0 ub=0x1 b76=0x0 {delay=0x1 yld=0x1 wrb=0x7 rdb=0x7 wtm=0x0 reuse=0x0}
+
+// Done. kr and na are the two bits NAK writes clear on every exit it emits.
+@PT exit kr=0x0 na=0x0 ps=PT pn=0x0 {delay=0x5 yld=0x1 wrb=0x7 rdb=0x7 wtm=0x0 reuse=0x0}
+
+// The driver's tail. A self branch so the warp can't run off the end, then
+// nops to the cache line. off counts from the next instruction, so -4 is
+// this one.
+@PT bra.o947 bu=0x0 ps=PT pn=0x0 off=0xfffffffffffc {delay=0x0 yld=0x0 wrb=0x7 rdb=0x7 wtm=0x0 reuse=0x0}
+@PT nop {delay=0x0 yld=0x0 wrb=0x7 rdb=0x7 wtm=0x0 reuse=0x0}
+@PT nop {delay=0x0 yld=0x0 wrb=0x7 rdb=0x7 wtm=0x0 reuse=0x0}
+@PT nop {delay=0x0 yld=0x0 wrb=0x7 rdb=0x7 wtm=0x0 reuse=0x0}

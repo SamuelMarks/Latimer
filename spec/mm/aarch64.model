@@ -1,0 +1,117 @@
+# The AArch64 memory consistency model.
+#
+# Arm publish the model twice, as prose in section B2.3 of the Architecture
+# Reference Manual and as a cat file they write and maintain themselves. The
+# ARM on this shelf is DDI 0487A.k and cannot be the source: it says on its
+# own limitations page that the formal definition was being changed, was not
+# ready for publication, and would arrive in a later issue. The cat file is
+# the one that exists. It is Arm's, by Deacon, Alglave, Nikoleris and Khyzha,
+# it says it aims to be the latest stable version of the Armv8 memory model,
+# and it points at B2.3 for the textual version. So the axioms here are
+# transcribed from it and the ARM is named where it settles a mechanism.
+#
+# The model Arm ship covers translation table walks, instruction fetch, cache
+# and TLB maintenance, memory tagging and the faults each can raise. A block
+# this host emits has none of those in it. What is transcribed is the fragment
+# over explicit loads, stores, read-modify-writes and DMB; everything else is
+# named at the bottom and left out, and leaving a rule out permits more rather
+# than fewer executions, so the omissions cannot make this model claim an
+# ordering the machine does not have.
+#
+# Nothing in this file was measured. There is no aarch64 machine on this desk.
+
+isa     mm
+format  model
+role    host
+source  herd-cat@5b5976d5f04b798753ee4ff1705402c738a78234
+
+# aarch64 has one coherence domain for the threads of one process, and DMB
+# takes a shareability domain that the model does not read: dmb.full is NSH,
+# ISH, OSH and SY alike, and the cat file flags the argument as deprecated. So
+# the two scopes here name which barrier was emitted and nothing turns on the
+# difference. The orderings name the three barriers and the plain access; the
+# host emits no LDAR, STLR or LDAPR, so no rung here means acquire or release
+# on an access.                                        herd-cat aarch64fences.cat
+
+scope   agent system
+order   relaxed acquire acqrel sc
+sctotal none
+
+rel  ca      fr | co
+rel  cae     ca \ sthd
+rel  cai     ca & sthd
+rel  rfi     rf & sthd
+
+# Coherence order is total per location. The cat file gets that from herd's
+# own co generation rather than from a rule, so it is stated here.
+
+rel  wwloc   ww & sloc & neq
+rel  cosym   co | co~
+
+subset       co     wwloc            coshape
+subset       wwloc  cosym            cototal
+
+# The three barriers. DMB ST is here because the model has it, not because the
+# host emits one; nothing in src/be/sve writes a store barrier.
+
+rel  dmbfull ev.f & (ord.acqrel | ord.sc)
+rel  dmbld   ev.f & ord.acquire
+rel  dmbst   ev.f & ord.release
+
+# Barrier-ordered-before. Arm state ten arms. Four are the acquire and release
+# forms of an access, which this host does not emit, and three more are cache
+# maintenance, which it does not emit either, so what is left is the three
+# barriers.                                            herd-cat aarch64hwreqs.cat
+
+rel  bob     (ev.m ; po ; dmbfull ; po ; ev.m)
+           | (ev.r ; po ; dmbld ; po ; ev.m)
+           | (ev.w ; po ; dmbst ; po ; ev.w)
+
+# Local memory read successor, a write and the read after it to one location
+# with no write in between, and local memory write successor, anything and a
+# write after it to one location.                       herd-cat aarch64deps.cat
+
+rel  lmrs    (ev.w ; posloc ; ev.r) \ (posloc ; ev.w ; posloc)
+rel  lmws    ev.m ; posloc ; ev.w
+
+# Dependency-ordered-before. A litmus test here can state a data dependency
+# and cannot state an address or a control one, so the arms that need those
+# are absent rather than empty.                         herd-cat aarch64hwreqs.cat
+
+rel  dob     dep | (dep ; ev.m ; lmrs ; ev.r)
+
+rel  lob     (lmws | dob | bob)+
+
+# Observed-by, and the read to read hazard that gives coherence between two
+# reads of one location.                                    herd-cat aarch64.cat
+
+rel  obs     ((rf \ sthd) | cae)
+rel  haz     ev.r ; posloc ; ev.r ; cae ; ev.w
+
+rel  ob      (lob | obs | haz)+
+
+irreflexive  ob                                            external
+
+# The internal visibility requirements, which are what a single thread sees of
+# its own accesses to one location.                         herd-cat aarch64.cat
+
+irreflexive  (ev.r ; posloc ; ev.w ; rfi ; ev.r)           corw1
+irreflexive  (ev.w ; posloc ; ev.w ; cai ; ev.w)           coww
+irreflexive  (ev.w ; posloc ; ev.r ; cai ; ev.w)           cowr
+
+empty        (rmw & (fr ; co))                             atomicity
+
+# What is not here, and is not here on purpose.
+#
+# Atomic-ordered-before relates the read half of a read-modify-write to its
+# write half. A read-modify-write is one event in this engine, so there are no
+# halves and the relation is empty rather than omitted.
+#
+# ISB, DSB, the exception-entry and exception-return barriers, the pick
+# dependencies, the single-copy-atomicity classes, and everything Arm state
+# about translation table walks, instruction fetch, hardware update of the
+# access flag, cache and TLB maintenance and memory tagging are all left out.
+# The host emits none of them and a litmus test here cannot state one.
+#
+# Break-before-make and the CMODX requirements are flags rather than axioms in
+# Arm's own file, so they reject nothing and would change no answer here.

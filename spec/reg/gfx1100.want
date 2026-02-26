@@ -1,0 +1,14 @@
+# gfx1100: the block versions amdgpu_discovery_set_ip_blocks switches on for
+# GC 11.0.0, the file each case names, laid out at the bases of navi10_ip_offset.h.
+header include/navi10_ip_offset.h
+asic gfx1100
+block gc    GC     gc_hwid     11  0 0 gfx_v11_0.c
+block gmc   MMHUB  mmhub_hwid   3  0 0 mmhub_v3_0.c
+block ih    OSSSYS osssys_hwid  6  0 0 ih_v6_0.c
+block nbio  NBIO   nbif_hwid    4  3 0 nbio_v4_3.c
+block mp0   MP0    mp0_hwid    13  0 0 psp_v13_0.c
+block mp1   MP1    mp1_hwid    13  0 0 smu_v13_0.c
+block smuio SMUIO  smuio_hwid  13  0 6 smuio_v13_0_6.c
+block hdp   HDP    hdp_hwid     6  0 0 hdp_v6_0.c
+block athub ATHUB  athub_hwid   3  0 0 athub_v3_0.c
+block sdma0 GC     sdma0_hwid   6  0 0 sdma_v6_0.c

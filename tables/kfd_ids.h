@@ -1,0 +1,340 @@
+/* Generated from spec/kfd/ioctl.spec by gen/ltgen.ml. Do not edit. */
+/* The kernel's own numbers. One typed in by hand is a device that stops passing. */
+
+#ifndef LT_KFD_IDS_H
+#define LT_KFD_IDS_H
+
+#include <stdint.h>
+
+#define LT_KFD_MAJOR  1u
+#define LT_KFD_MINOR 14u
+#define LT_KFD_BASE  0x4Bu
+#define LT_KFD_NIOC  38u
+
+typedef enum {
+    LT_KI_GET_VERSION                        =  0,
+    LT_KI_CREATE_QUEUE                       =  1,
+    LT_KI_DESTROY_QUEUE                      =  2,
+    LT_KI_SET_MEMORY_POLICY                  =  3,
+    LT_KI_GET_CLOCK_COUNTERS                 =  4,
+    LT_KI_GET_PROCESS_APERTURES              =  5,
+    LT_KI_UPDATE_QUEUE                       =  6,
+    LT_KI_CREATE_EVENT                       =  7,
+    LT_KI_DESTROY_EVENT                      =  8,
+    LT_KI_SET_EVENT                          =  9,
+    LT_KI_RESET_EVENT                        = 10,
+    LT_KI_WAIT_EVENTS                        = 11,
+    LT_KI_DBG_REGISTER_DEPRECATED            = 12,
+    LT_KI_DBG_UNREGISTER_DEPRECATED          = 13,
+    LT_KI_DBG_ADDRESS_WATCH_DEPRECATED       = 14,
+    LT_KI_DBG_WAVE_CONTROL_DEPRECATED        = 15,
+    LT_KI_SET_SCRATCH_BACKING_VA             = 16,
+    LT_KI_GET_TILE_CONFIG                    = 17,
+    LT_KI_SET_TRAP_HANDLER                   = 18,
+    LT_KI_GET_PROCESS_APERTURES_NEW          = 19,
+    LT_KI_ACQUIRE_VM                         = 20,
+    LT_KI_ALLOC_MEMORY_OF_GPU                = 21,
+    LT_KI_FREE_MEMORY_OF_GPU                 = 22,
+    LT_KI_MAP_MEMORY_TO_GPU                  = 23,
+    LT_KI_UNMAP_MEMORY_FROM_GPU              = 24,
+    LT_KI_SET_CU_MASK                        = 25,
+    LT_KI_GET_QUEUE_WAVE_STATE               = 26,
+    LT_KI_GET_DMABUF_INFO                    = 27,
+    LT_KI_IMPORT_DMABUF                      = 28,
+    LT_KI_ALLOC_QUEUE_GWS                    = 29,
+    LT_KI_SMI_EVENTS                         = 30,
+    LT_KI_SVM                                = 31,
+    LT_KI_SET_XNACK_MODE                     = 32,
+    LT_KI_CRIU_OP                            = 33,
+    LT_KI_AVAILABLE_MEMORY                   = 34,
+    LT_KI_EXPORT_DMABUF                      = 35,
+    LT_KI_RUNTIME_ENABLE                     = 36,
+    LT_KI_DBG_TRAP                           = 37,
+    LT_KI_NONE                               = 38
+} lt_kioc_t;
+
+#define LT_KR_GET_VERSION                        0x80084B01u
+#define LT_KR_CREATE_QUEUE                       0xC0584B02u
+#define LT_KR_DESTROY_QUEUE                      0xC0084B03u
+#define LT_KR_SET_MEMORY_POLICY                  0x40204B04u
+#define LT_KR_GET_CLOCK_COUNTERS                 0xC0284B05u
+#define LT_KR_GET_PROCESS_APERTURES              0x81904B06u
+#define LT_KR_UPDATE_QUEUE                       0x40184B07u
+#define LT_KR_CREATE_EVENT                       0xC0204B08u
+#define LT_KR_DESTROY_EVENT                      0x40084B09u
+#define LT_KR_SET_EVENT                          0x40084B0Au
+#define LT_KR_RESET_EVENT                        0x40084B0Bu
+#define LT_KR_WAIT_EVENTS                        0xC0184B0Cu
+#define LT_KR_DBG_REGISTER_DEPRECATED            0x40084B0Du
+#define LT_KR_DBG_UNREGISTER_DEPRECATED          0x40084B0Eu
+#define LT_KR_DBG_ADDRESS_WATCH_DEPRECATED       0x40104B0Fu
+#define LT_KR_DBG_WAVE_CONTROL_DEPRECATED        0x40104B10u
+#define LT_KR_SET_SCRATCH_BACKING_VA             0xC0104B11u
+#define LT_KR_GET_TILE_CONFIG                    0xC0284B12u
+#define LT_KR_SET_TRAP_HANDLER                   0x40184B13u
+#define LT_KR_GET_PROCESS_APERTURES_NEW          0xC0104B14u
+#define LT_KR_ACQUIRE_VM                         0x40084B15u
+#define LT_KR_ALLOC_MEMORY_OF_GPU                0xC0284B16u
+#define LT_KR_FREE_MEMORY_OF_GPU                 0x40084B17u
+#define LT_KR_MAP_MEMORY_TO_GPU                  0xC0184B18u
+#define LT_KR_UNMAP_MEMORY_FROM_GPU              0xC0184B19u
+#define LT_KR_SET_CU_MASK                        0x40104B1Au
+#define LT_KR_GET_QUEUE_WAVE_STATE               0xC0184B1Bu
+#define LT_KR_GET_DMABUF_INFO                    0xC0204B1Cu
+#define LT_KR_IMPORT_DMABUF                      0xC0184B1Du
+#define LT_KR_ALLOC_QUEUE_GWS                    0xC0104B1Eu
+#define LT_KR_SMI_EVENTS                         0xC0084B1Fu
+#define LT_KR_SVM                                0xC0184B20u
+#define LT_KR_SET_XNACK_MODE                     0xC0044B21u
+#define LT_KR_CRIU_OP                            0xC0384B22u
+#define LT_KR_AVAILABLE_MEMORY                   0xC0104B23u
+#define LT_KR_EXPORT_DMABUF                      0xC0104B24u
+#define LT_KR_RUNTIME_ENABLE                     0xC0104B25u
+#define LT_KR_DBG_TRAP                           0xC0204B26u
+
+#define LT_KS_GET_VERSION                            8u
+#define LT_KS_CREATE_QUEUE                          88u
+#define LT_KS_DESTROY_QUEUE                          8u
+#define LT_KS_SET_MEMORY_POLICY                     32u
+#define LT_KS_GET_CLOCK_COUNTERS                    40u
+#define LT_KS_GET_PROCESS_APERTURES                400u
+#define LT_KS_UPDATE_QUEUE                          24u
+#define LT_KS_CREATE_EVENT                          32u
+#define LT_KS_DESTROY_EVENT                          8u
+#define LT_KS_SET_EVENT                              8u
+#define LT_KS_RESET_EVENT                            8u
+#define LT_KS_WAIT_EVENTS                           24u
+#define LT_KS_DBG_REGISTER_DEPRECATED                8u
+#define LT_KS_DBG_UNREGISTER_DEPRECATED              8u
+#define LT_KS_DBG_ADDRESS_WATCH_DEPRECATED          16u
+#define LT_KS_DBG_WAVE_CONTROL_DEPRECATED           16u
+#define LT_KS_SET_SCRATCH_BACKING_VA                16u
+#define LT_KS_GET_TILE_CONFIG                       40u
+#define LT_KS_SET_TRAP_HANDLER                      24u
+#define LT_KS_GET_PROCESS_APERTURES_NEW             16u
+#define LT_KS_ACQUIRE_VM                             8u
+#define LT_KS_ALLOC_MEMORY_OF_GPU                   40u
+#define LT_KS_FREE_MEMORY_OF_GPU                     8u
+#define LT_KS_MAP_MEMORY_TO_GPU                     24u
+#define LT_KS_UNMAP_MEMORY_FROM_GPU                 24u
+#define LT_KS_SET_CU_MASK                           16u
+#define LT_KS_GET_QUEUE_WAVE_STATE                  24u
+#define LT_KS_GET_DMABUF_INFO                       32u
+#define LT_KS_IMPORT_DMABUF                         24u
+#define LT_KS_ALLOC_QUEUE_GWS                       16u
+#define LT_KS_SMI_EVENTS                             8u
+#define LT_KS_SVM                                   24u
+#define LT_KS_SET_XNACK_MODE                         4u
+#define LT_KS_CRIU_OP                               56u
+#define LT_KS_AVAILABLE_MEMORY                      16u
+#define LT_KS_EXPORT_DMABUF                         16u
+#define LT_KS_RUNTIME_ENABLE                        16u
+#define LT_KS_DBG_TRAP                              32u
+
+#define LT_KF_GET_VERSION_MAJOR_VERSION          0x00040000u
+#define LT_KF_GET_VERSION_MINOR_VERSION          0x00040004u
+#define LT_KF_CREATE_QUEUE_RING_BASE_ADDRESS     0x00080000u
+#define LT_KF_CREATE_QUEUE_WRITE_POINTER_ADDRESS 0x00080008u
+#define LT_KF_CREATE_QUEUE_READ_POINTER_ADDRESS  0x00080010u
+#define LT_KF_CREATE_QUEUE_DOORBELL_OFFSET       0x00080018u
+#define LT_KF_CREATE_QUEUE_RING_SIZE             0x00040020u
+#define LT_KF_CREATE_QUEUE_GPU_ID                0x00040024u
+#define LT_KF_CREATE_QUEUE_QUEUE_TYPE            0x00040028u
+#define LT_KF_CREATE_QUEUE_QUEUE_PERCENTAGE      0x0004002Cu
+#define LT_KF_CREATE_QUEUE_QUEUE_PRIORITY        0x00040030u
+#define LT_KF_CREATE_QUEUE_QUEUE_ID              0x00040034u
+#define LT_KF_CREATE_QUEUE_EOP_BUFFER_ADDRESS    0x00080038u
+#define LT_KF_CREATE_QUEUE_EOP_BUFFER_SIZE       0x00080040u
+#define LT_KF_CREATE_QUEUE_CTX_SAVE_RESTORE_ADDRESS 0x00080048u
+#define LT_KF_CREATE_QUEUE_CTX_SAVE_RESTORE_SIZE 0x00040050u
+#define LT_KF_CREATE_QUEUE_CTL_STACK_SIZE        0x00040054u
+#define LT_KF_DESTROY_QUEUE_QUEUE_ID             0x00040000u
+#define LT_KF_DESTROY_QUEUE_PAD                  0x00040004u
+#define LT_KF_SET_MEMORY_POLICY_ALTERNATE_APERTURE_BASE 0x00080000u
+#define LT_KF_SET_MEMORY_POLICY_ALTERNATE_APERTURE_SIZE 0x00080008u
+#define LT_KF_SET_MEMORY_POLICY_GPU_ID           0x00040010u
+#define LT_KF_SET_MEMORY_POLICY_DEFAULT_POLICY   0x00040014u
+#define LT_KF_SET_MEMORY_POLICY_ALTERNATE_POLICY 0x00040018u
+#define LT_KF_SET_MEMORY_POLICY_PAD              0x0004001Cu
+#define LT_KF_GET_CLOCK_COUNTERS_GPU_CLOCK_COUNTER 0x00080000u
+#define LT_KF_GET_CLOCK_COUNTERS_CPU_CLOCK_COUNTER 0x00080008u
+#define LT_KF_GET_CLOCK_COUNTERS_SYSTEM_CLOCK_COUNTER 0x00080010u
+#define LT_KF_GET_CLOCK_COUNTERS_SYSTEM_CLOCK_FREQ 0x00080018u
+#define LT_KF_GET_CLOCK_COUNTERS_GPU_ID          0x00040020u
+#define LT_KF_GET_CLOCK_COUNTERS_PAD             0x00040024u
+#define LT_KF_GET_PROCESS_APERTURES_PROCESS_APERTURES 0x01880000u
+#define LT_KF_GET_PROCESS_APERTURES_NUM_OF_NODES 0x00040188u
+#define LT_KF_GET_PROCESS_APERTURES_PAD          0x0004018Cu
+#define LT_KF_UPDATE_QUEUE_RING_BASE_ADDRESS     0x00080000u
+#define LT_KF_UPDATE_QUEUE_QUEUE_ID              0x00040008u
+#define LT_KF_UPDATE_QUEUE_RING_SIZE             0x0004000Cu
+#define LT_KF_UPDATE_QUEUE_QUEUE_PERCENTAGE      0x00040010u
+#define LT_KF_UPDATE_QUEUE_QUEUE_PRIORITY        0x00040014u
+#define LT_KF_CREATE_EVENT_EVENT_PAGE_OFFSET     0x00080000u
+#define LT_KF_CREATE_EVENT_EVENT_TRIGGER_DATA    0x00040008u
+#define LT_KF_CREATE_EVENT_EVENT_TYPE            0x0004000Cu
+#define LT_KF_CREATE_EVENT_AUTO_RESET            0x00040010u
+#define LT_KF_CREATE_EVENT_NODE_ID               0x00040014u
+#define LT_KF_CREATE_EVENT_EVENT_ID              0x00040018u
+#define LT_KF_CREATE_EVENT_EVENT_SLOT_INDEX      0x0004001Cu
+#define LT_KF_DESTROY_EVENT_EVENT_ID             0x00040000u
+#define LT_KF_DESTROY_EVENT_PAD                  0x00040004u
+#define LT_KF_SET_EVENT_EVENT_ID                 0x00040000u
+#define LT_KF_SET_EVENT_PAD                      0x00040004u
+#define LT_KF_RESET_EVENT_EVENT_ID               0x00040000u
+#define LT_KF_RESET_EVENT_PAD                    0x00040004u
+#define LT_KF_WAIT_EVENTS_EVENTS_PTR             0x00080000u
+#define LT_KF_WAIT_EVENTS_NUM_EVENTS             0x00040008u
+#define LT_KF_WAIT_EVENTS_WAIT_FOR_ALL           0x0004000Cu
+#define LT_KF_WAIT_EVENTS_TIMEOUT                0x00040010u
+#define LT_KF_WAIT_EVENTS_WAIT_RESULT            0x00040014u
+#define LT_KF_DBG_REGISTER_DEPRECATED_GPU_ID     0x00040000u
+#define LT_KF_DBG_REGISTER_DEPRECATED_PAD        0x00040004u
+#define LT_KF_DBG_UNREGISTER_DEPRECATED_GPU_ID   0x00040000u
+#define LT_KF_DBG_UNREGISTER_DEPRECATED_PAD      0x00040004u
+#define LT_KF_DBG_ADDRESS_WATCH_DEPRECATED_CONTENT_PTR 0x00080000u
+#define LT_KF_DBG_ADDRESS_WATCH_DEPRECATED_GPU_ID 0x00040008u
+#define LT_KF_DBG_ADDRESS_WATCH_DEPRECATED_BUF_SIZE_IN_BYTES 0x0004000Cu
+#define LT_KF_DBG_WAVE_CONTROL_DEPRECATED_CONTENT_PTR 0x00080000u
+#define LT_KF_DBG_WAVE_CONTROL_DEPRECATED_GPU_ID 0x00040008u
+#define LT_KF_DBG_WAVE_CONTROL_DEPRECATED_BUF_SIZE_IN_BYTES 0x0004000Cu
+#define LT_KF_SET_SCRATCH_BACKING_VA_VA_ADDR     0x00080000u
+#define LT_KF_SET_SCRATCH_BACKING_VA_GPU_ID      0x00040008u
+#define LT_KF_SET_SCRATCH_BACKING_VA_PAD         0x0004000Cu
+#define LT_KF_GET_TILE_CONFIG_TILE_CONFIG_PTR    0x00080000u
+#define LT_KF_GET_TILE_CONFIG_MACRO_TILE_CONFIG_PTR 0x00080008u
+#define LT_KF_GET_TILE_CONFIG_NUM_TILE_CONFIGS   0x00040010u
+#define LT_KF_GET_TILE_CONFIG_NUM_MACRO_TILE_CONFIGS 0x00040014u
+#define LT_KF_GET_TILE_CONFIG_GPU_ID             0x00040018u
+#define LT_KF_GET_TILE_CONFIG_GB_ADDR_CONFIG     0x0004001Cu
+#define LT_KF_GET_TILE_CONFIG_NUM_BANKS          0x00040020u
+#define LT_KF_GET_TILE_CONFIG_NUM_RANKS          0x00040024u
+#define LT_KF_SET_TRAP_HANDLER_TBA_ADDR          0x00080000u
+#define LT_KF_SET_TRAP_HANDLER_TMA_ADDR          0x00080008u
+#define LT_KF_SET_TRAP_HANDLER_GPU_ID            0x00040010u
+#define LT_KF_SET_TRAP_HANDLER_PAD               0x00040014u
+#define LT_KF_GET_PROCESS_APERTURES_NEW_KFD_PROCESS_DEVICE_APERTURES_PTR 0x00080000u
+#define LT_KF_GET_PROCESS_APERTURES_NEW_NUM_OF_NODES 0x00040008u
+#define LT_KF_GET_PROCESS_APERTURES_NEW_PAD      0x0004000Cu
+#define LT_KF_ACQUIRE_VM_DRM_FD                  0x00040000u
+#define LT_KF_ACQUIRE_VM_GPU_ID                  0x00040004u
+#define LT_KF_ALLOC_MEMORY_OF_GPU_VA_ADDR        0x00080000u
+#define LT_KF_ALLOC_MEMORY_OF_GPU_SIZE           0x00080008u
+#define LT_KF_ALLOC_MEMORY_OF_GPU_HANDLE         0x00080010u
+#define LT_KF_ALLOC_MEMORY_OF_GPU_MMAP_OFFSET    0x00080018u
+#define LT_KF_ALLOC_MEMORY_OF_GPU_GPU_ID         0x00040020u
+#define LT_KF_ALLOC_MEMORY_OF_GPU_FLAGS          0x00040024u
+#define LT_KF_FREE_MEMORY_OF_GPU_HANDLE          0x00080000u
+#define LT_KF_MAP_MEMORY_TO_GPU_HANDLE           0x00080000u
+#define LT_KF_MAP_MEMORY_TO_GPU_DEVICE_IDS_ARRAY_PTR 0x00080008u
+#define LT_KF_MAP_MEMORY_TO_GPU_N_DEVICES        0x00040010u
+#define LT_KF_MAP_MEMORY_TO_GPU_N_SUCCESS        0x00040014u
+#define LT_KF_UNMAP_MEMORY_FROM_GPU_HANDLE       0x00080000u
+#define LT_KF_UNMAP_MEMORY_FROM_GPU_DEVICE_IDS_ARRAY_PTR 0x00080008u
+#define LT_KF_UNMAP_MEMORY_FROM_GPU_N_DEVICES    0x00040010u
+#define LT_KF_UNMAP_MEMORY_FROM_GPU_N_SUCCESS    0x00040014u
+#define LT_KF_SET_CU_MASK_QUEUE_ID               0x00040000u
+#define LT_KF_SET_CU_MASK_NUM_CU_MASK            0x00040004u
+#define LT_KF_SET_CU_MASK_CU_MASK_PTR            0x00080008u
+#define LT_KF_GET_QUEUE_WAVE_STATE_CTL_STACK_ADDRESS 0x00080000u
+#define LT_KF_GET_QUEUE_WAVE_STATE_CTL_STACK_USED_SIZE 0x00040008u
+#define LT_KF_GET_QUEUE_WAVE_STATE_SAVE_AREA_USED_SIZE 0x0004000Cu
+#define LT_KF_GET_QUEUE_WAVE_STATE_QUEUE_ID      0x00040010u
+#define LT_KF_GET_QUEUE_WAVE_STATE_PAD           0x00040014u
+#define LT_KF_GET_DMABUF_INFO_SIZE               0x00080000u
+#define LT_KF_GET_DMABUF_INFO_METADATA_PTR       0x00080008u
+#define LT_KF_GET_DMABUF_INFO_METADATA_SIZE      0x00040010u
+#define LT_KF_GET_DMABUF_INFO_GPU_ID             0x00040014u
+#define LT_KF_GET_DMABUF_INFO_FLAGS              0x00040018u
+#define LT_KF_GET_DMABUF_INFO_DMABUF_FD          0x0004001Cu
+#define LT_KF_IMPORT_DMABUF_VA_ADDR              0x00080000u
+#define LT_KF_IMPORT_DMABUF_HANDLE               0x00080008u
+#define LT_KF_IMPORT_DMABUF_GPU_ID               0x00040010u
+#define LT_KF_IMPORT_DMABUF_DMABUF_FD            0x00040014u
+#define LT_KF_ALLOC_QUEUE_GWS_QUEUE_ID           0x00040000u
+#define LT_KF_ALLOC_QUEUE_GWS_NUM_GWS            0x00040004u
+#define LT_KF_ALLOC_QUEUE_GWS_FIRST_GWS          0x00040008u
+#define LT_KF_ALLOC_QUEUE_GWS_PAD                0x0004000Cu
+#define LT_KF_SMI_EVENTS_GPUID                   0x00040000u
+#define LT_KF_SMI_EVENTS_ANON_FD                 0x00040004u
+#define LT_KF_SVM_START_ADDR                     0x00080000u
+#define LT_KF_SVM_SIZE                           0x00080008u
+#define LT_KF_SVM_OP                             0x00040010u
+#define LT_KF_SVM_NATTR                          0x00040014u
+#define LT_KF_SVM_ATTRS                          0x00000018u
+#define LT_KF_SET_XNACK_MODE_XNACK_ENABLED       0x00040000u
+#define LT_KF_CRIU_OP_DEVICES                    0x00080000u
+#define LT_KF_CRIU_OP_BOS                        0x00080008u
+#define LT_KF_CRIU_OP_PRIV_DATA                  0x00080010u
+#define LT_KF_CRIU_OP_PRIV_DATA_SIZE             0x00080018u
+#define LT_KF_CRIU_OP_NUM_DEVICES                0x00040020u
+#define LT_KF_CRIU_OP_NUM_BOS                    0x00040024u
+#define LT_KF_CRIU_OP_NUM_OBJECTS                0x00040028u
+#define LT_KF_CRIU_OP_PID                        0x0004002Cu
+#define LT_KF_CRIU_OP_OP                         0x00040030u
+#define LT_KF_AVAILABLE_MEMORY_AVAILABLE         0x00080000u
+#define LT_KF_AVAILABLE_MEMORY_GPU_ID            0x00040008u
+#define LT_KF_AVAILABLE_MEMORY_PAD               0x0004000Cu
+#define LT_KF_EXPORT_DMABUF_HANDLE               0x00080000u
+#define LT_KF_EXPORT_DMABUF_FLAGS                0x00040008u
+#define LT_KF_EXPORT_DMABUF_DMABUF_FD            0x0004000Cu
+#define LT_KF_RUNTIME_ENABLE_R_DEBUG             0x00080000u
+#define LT_KF_RUNTIME_ENABLE_MODE_MASK           0x00040008u
+#define LT_KF_RUNTIME_ENABLE_CAPABILITIES_MASK   0x0004000Cu
+
+#define LT_KC_QUEUE_TYPE_COMPUTE                 0x00000000u
+#define LT_KC_QUEUE_TYPE_SDMA                    0x00000001u
+#define LT_KC_QUEUE_TYPE_COMPUTE_AQL             0x00000002u
+#define LT_KC_QUEUE_TYPE_SDMA_XGMI               0x00000003u
+#define LT_KC_MAX_QUEUE_PERCENTAGE               0x00000064u
+#define LT_KC_MAX_QUEUE_PRIORITY                 0x0000000Fu
+#define LT_KC_CACHE_POLICY_COHERENT              0x00000000u
+#define LT_KC_CACHE_POLICY_NONCOHERENT           0x00000001u
+#define LT_KC_EVENT_SIGNAL                       0x00000000u
+#define LT_KC_EVENT_NODECHANGE                   0x00000001u
+#define LT_KC_EVENT_DEVICESTATECHANGE            0x00000002u
+#define LT_KC_EVENT_HW_EXCEPTION                 0x00000003u
+#define LT_KC_EVENT_SYSTEM_EVENT                 0x00000004u
+#define LT_KC_EVENT_DEBUG_EVENT                  0x00000005u
+#define LT_KC_EVENT_PROFILE_EVENT                0x00000006u
+#define LT_KC_EVENT_QUEUE_EVENT                  0x00000007u
+#define LT_KC_EVENT_MEMORY                       0x00000008u
+#define LT_KC_SIGNAL_EVENT_LIMIT                 0x00001000u
+#define LT_KC_ALLOC_MEM_FLAGS_VRAM               0x00000001u
+#define LT_KC_ALLOC_MEM_FLAGS_GTT                0x00000002u
+#define LT_KC_ALLOC_MEM_FLAGS_USERPTR            0x00000004u
+#define LT_KC_ALLOC_MEM_FLAGS_DOORBELL           0x00000008u
+#define LT_KC_ALLOC_MEM_FLAGS_MMIO_REMAP         0x00000010u
+#define LT_KC_ALLOC_MEM_FLAGS_WRITABLE           0x80000000u
+#define LT_KC_ALLOC_MEM_FLAGS_EXECUTABLE         0x40000000u
+#define LT_KC_ALLOC_MEM_FLAGS_PUBLIC             0x20000000u
+#define LT_KC_ALLOC_MEM_FLAGS_NO_SUBSTITUTE      0x10000000u
+#define LT_KC_ALLOC_MEM_FLAGS_AQL_QUEUE_MEM      0x08000000u
+#define LT_KC_ALLOC_MEM_FLAGS_COHERENT           0x04000000u
+#define LT_KC_ALLOC_MEM_FLAGS_UNCACHED           0x02000000u
+#define LT_KC_ALLOC_MEM_FLAGS_EXT_COHERENT       0x01000000u
+#define LT_KC_RUNTIME_ENABLE_MODE_ENABLE_MASK    0x00000001u
+#define LT_KC_RUNTIME_ENABLE_MODE_TTMP_SAVE_MASK 0x00000002u
+
+typedef struct {
+    uint32_t    req;
+    uint32_t    size;
+    uint8_t     nr;
+    uint8_t     dir;
+    const char *name;
+} lt_kent_t;
+
+typedef struct {
+    lt_kioc_t   ioc;
+    uint16_t    off;
+    uint16_t    wid;
+    const char *name;
+} lt_kfl_t;
+
+extern const lt_kent_t   lt_kfd_ioc[];
+extern const uint32_t    lt_kfd_nioc;
+extern const lt_kfl_t    lt_kfd_fld[];
+extern const uint32_t    lt_kfd_fldn;
+extern const char *const lt_kfd_src;
+
+#endif

@@ -1,0 +1,58 @@
+# Where tt-llk's own two descriptions of a Tensix encoding disagree.
+#
+# One line per field, under the architecture it belongs to. The assay fails
+# on a disagreement not listed here, and on a line here that no longer
+# disagrees, so this file cannot rot quietly.
+#
+# ckernel_ops.h gives each argument a shift and a width, and its widths run
+# every field up to where the next one starts. assembly.yaml gives a
+# start_bit and, seven times, an end_bit. Three of those seven say the field
+# stops short, leaving bits in the middle of the word that belong to neither
+# neighbour. The specs are generated from ckernel_ops.h, so they carry the
+# wider field, and this is that difference.
+#
+# RESOURCEDECL.linger_time. The header says eleven bits at 13, which reaches
+# the top of the word. The yaml says four, and its own prose agrees with the
+# yaml: the value is OR'd into a shift register, the default is 4'b0001 and
+# the worked example runs a 0b0000 register. Bits 23:17 are nobody's.
+#
+# UNPACR_NOP.Stream_Id and UNPACR_NOP.Msg_Clr_Cnt. The header gives seven
+# bits at 16 and four at 12. The yaml stops them at 21 and 14, and the
+# description of Src_ClrVal_Ctrl says why: under the UNP_POP+stream_id
+# flavour bit 22 and bit 15 are register address select, sat either side of
+# the stream id. The header lets a caller pass a stream id wide enough to
+# spill into the select bit rather than modelling it.
+#
+# Neither is settled by the ISA documentation, which is not on this machine.
+# The specs still say what ckernel_ops.h says, because that is what their
+# source line names, and none of these three instructions lowers.
+#
+# SETADCZW. Both files put the same five fields in the same five places, and
+# name four of them differently. The header calls them Ch1_W, Ch1_Z, Ch0_W
+# and Ch0_Z, which is what the instruction sets; the yaml reuses the
+# SETADCXY argument list wholesale and so calls them X and Y. The header is
+# not consistent with itself either, since INCADCZW beside it uses X and Y.
+# A naming accident on both sides, and no encoding is in question.
+
+[wormhole]
+SETADCZW Ch1_W
+SETADCZW Ch1_Z
+SETADCZW Ch0_W
+SETADCZW Ch0_Z
+SETADCZW Ch1_X
+SETADCZW Ch1_Y
+SETADCZW Ch0_X
+SETADCZW Ch0_Y
+
+[blackhole]
+RESOURCEDECL linger_time
+UNPACR_NOP Stream_Id
+UNPACR_NOP Msg_Clr_Cnt
+SETADCZW Ch1_W
+SETADCZW Ch1_Z
+SETADCZW Ch0_W
+SETADCZW Ch0_Z
+SETADCZW Ch1_X
+SETADCZW Ch1_Y
+SETADCZW Ch0_X
+SETADCZW Ch0_Y

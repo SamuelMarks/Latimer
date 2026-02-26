@@ -1,0 +1,170 @@
+*
+*  ltzwave.mlc  --  the twelve cross-lane operations, against answers
+*  worked out by hand, run under z390 so a mainframe is not required
+*  to find out whether LTZWAVE is right.
+*
+*  Eleven lanes in three waves of four, which is deliberate: the last
+*  wave is short, and a fold that walked a whole width off the end of
+*  the block would read lane eleven and get the wrong answer. Lane
+*  eleven is seeded with a value nothing should ever see.
+*
+*  Wave zero has a lane switched off whose source is not zero, so an
+*  off lane taking part shows up as a wrong ballot rather than not at
+*  all. Wave two carries negative values, so redmin and redmax are
+*  asked the signed question and the unsigned one over the same bits.
+*
+*  A frame here is sixty-four bytes and holds three things: the source
+*  at 0, the lane a shuffle is asking for at 8, and the exec snapshot
+*  at 16. src/be/z lays a real frame out differently and that is the
+*  point of LTZWAVE taking the offsets rather than knowing them.
+*
+*  The macros come out of asm/z/mac, which is ours. Nothing here
+*  reaches into z390's library, so this also assembles under HLASM.
+*
+*  z390's bash drivers are broken on Windows, bash/asmlg hands Java a
+*  POSIX path for sysmac. Use bat/ASMLG.BAT with sysmac(+asm/z/mac).
+*
+*  (c) 2026 Zane Hambly.
+*
+         MACRO
+&NAME    WCHK  &WANT,&MSG
+.*  One answer against one expectation. R3 in, R8 counts what failed.
+.*  The wanted value is sixteen hex digits because a mask is sixty-four
+.*  bits wide and a negative i32 arrives zero extended, so neither one
+.*  fits a halfword immediate.
+         AIF   ('&NAME' EQ '').NONAME
+&NAME    DS    0H
+.NONAME  ANOP
+         CG    R3,=XL8'&WANT'
+         BE    K&SYSNDX
+         LTZWTO &MSG
+         AHI   R8,1
+K&SYSNDX DS    0H
+         MEND
+LTZWAVT  LTZENTR
+         LGHI  R8,0
+*=====================================================================*
+*  Wave zero: lanes 0 to 3, sources 1 0 3 7, lane 3 switched off.     *
+*=====================================================================*
+         LGHI  R11,0
+         LTZWOP OP=EXE,SRC=0,LAN=8,WD=32,SG=0
+         WCHK  0000000000000007,'ZWV01 readexec is not the on lanes'
+         LTZWOP OP=BAL,SRC=0,LAN=8,WD=32,SG=0
+         WCHK  0000000000000005,'ZWV01 ballot let an off lane vote'
+         LTZWOP OP=ANY,SRC=0,LAN=8,WD=32,SG=0
+         WCHK  0000000000000001,'ZWV01 vany missed an active lane'
+         LTZWOP OP=ALL,SRC=0,LAN=8,WD=32,SG=0
+         WCHK  0000000000000000,'ZWV01 vall ignored a lane saying no'
+         LTZWOP OP=SHF,SRC=0,LAN=8,WD=32,SG=0
+         WCHK  0000000000000003,'ZWV02 shuffle read the wrong lane'
+         LTZWOP OP=FST,SRC=0,LAN=8,WD=32,SG=0
+         WCHK  0000000000000001,'ZWV02 readfrst is not the lowest lane'
+         LGHI  R11,3
+         LTZWOP OP=FST,SRC=0,LAN=8,WD=32,SG=0
+         WCHK  0000000000000001,'ZWV02 readfrst answered the off lane'
+         LGHI  R11,0
+         LTZWOP OP=ADD,SRC=0,LAN=8,WD=32,SG=0
+         WCHK  0000000000000004,'ZWV03 redadd counted an off lane'
+         LTZWOP OP=AND,SRC=0,LAN=8,WD=32,SG=0
+         WCHK  0000000000000000,'ZWV03 redand is wrong'
+         LTZWOP OP=OR,SRC=0,LAN=8,WD=32,SG=0
+         WCHK  0000000000000003,'ZWV03 redor is wrong'
+         LTZWOP OP=XOR,SRC=0,LAN=8,WD=32,SG=0
+         WCHK  0000000000000002,'ZWV03 redxor is wrong'
+         LTZWOP OP=MIN,SRC=0,LAN=8,WD=32,SG=0
+         WCHK  0000000000000000,'ZWV03 redmin is wrong'
+         LTZWOP OP=MAX,SRC=0,LAN=8,WD=32,SG=0
+         WCHK  0000000000000003,'ZWV03 redmax is wrong'
+*=====================================================================*
+*  Wave one: lanes 4 to 7, sources 5 0 0 8, every lane on. Asked from *
+*  lane 5, so the answer must be the wave's and not the lane's.       *
+*=====================================================================*
+         LGHI  R11,5
+         LTZWOP OP=EXE,SRC=0,LAN=8,WD=32,SG=0
+         WCHK  000000000000000F,'ZWV04 readexec missed a lane'
+         LTZWOP OP=BAL,SRC=0,LAN=8,WD=32,SG=0
+         WCHK  0000000000000009,'ZWV04 ballot is wrong'
+         LTZWOP OP=ADD,SRC=0,LAN=8,WD=32,SG=0
+         WCHK  000000000000000D,'ZWV04 redadd crossed a wave'
+         LTZWOP OP=MAX,SRC=0,LAN=8,WD=32,SG=0
+         WCHK  0000000000000008,'ZWV04 redmax crossed a wave'
+         LTZWOP OP=FST,SRC=0,LAN=8,WD=32,SG=0
+         WCHK  0000000000000005,'ZWV04 readfrst left its own wave'
+         LGHI  R11,4
+         LTZWOP OP=SHF,SRC=0,LAN=8,WD=32,SG=0
+         WCHK  0000000000000005,'ZWV04 shuffle left its own wave'
+*=====================================================================*
+*  Wave two: lanes 8, 9 and 10 only, because eleven lanes do not fill *
+*  three waves of four. Sources 5, -1 and 3.                          *
+*=====================================================================*
+         LGHI  R11,8
+         LTZWOP OP=EXE,SRC=0,LAN=8,WD=32,SG=0
+         WCHK  0000000000000007,'ZWV05 a short wave read past its end'
+         LTZWOP OP=ALL,SRC=0,LAN=8,WD=32,SG=0
+         WCHK  0000000000000001,'ZWV05 vall is wrong'
+         LTZWOP OP=FST,SRC=0,LAN=8,WD=32,SG=0
+         WCHK  0000000000000005,'ZWV05 readfrst wrong in a short wave'
+         LTZWOP OP=ADD,SRC=0,LAN=8,WD=32,SG=0
+         WCHK  0000000000000007,'ZWV05 redadd did not wrap at 32 bits'
+         LTZWOP OP=MIN,SRC=0,LAN=8,WD=32,SG=1
+         WCHK  00000000FFFFFFFF,'ZWV06 signed redmin took the largest'
+         LTZWOP OP=MAX,SRC=0,LAN=8,WD=32,SG=1
+         WCHK  0000000000000005,'ZWV06 signed redmax is wrong'
+         LTZWOP OP=MIN,SRC=0,LAN=8,WD=32,SG=0
+         WCHK  0000000000000003,'ZWV06 unsigned redmin is wrong'
+         LTZWOP OP=MAX,SRC=0,LAN=8,WD=32,SG=0
+         WCHK  00000000FFFFFFFF,'ZWV06 unsigned redmax is wrong'
+         LTZWOP OP=SHF,SRC=0,LAN=8,WD=32,SG=0
+         WCHK  0000000000000000,'ZWV07 shuffle past a short wave'
+*=====================================================================*
+*  A narrower type, over the same bits. redadd.u8 of 5, -1 and 3 is   *
+*  5 + 255 + 3 cut to eight bits, and redmax.i8 of them is 5 because  *
+*  -1 stays negative when only its low byte is looked at.             *
+*=====================================================================*
+         LTZWOP OP=ADD,SRC=0,LAN=8,WD=8,SG=0
+         WCHK  0000000000000007,'ZWV08 redadd.u8 did not wrap'
+         LTZWOP OP=MAX,SRC=0,LAN=8,WD=8,SG=1
+         WCHK  0000000000000005,'ZWV08 redmax.i8 is wrong'
+         LTZWOP OP=MIN,SRC=0,LAN=8,WD=8,SG=1
+         WCHK  00000000000000FF,'ZWV08 redmin.i8 is wrong'
+WDONE    DS    0H
+         LTR   R8,R8
+         BNZ   WBAD
+         LTZWTO 'z wave: all eight pass'
+         B     WOUT
+WBAD     DS    0H
+         LTZWTO 'z wave: FAILURES ABOVE'
+WOUT     DS    0H
+         LTZEXIT
+         LTZWAVE STR=64,NL=11,WID=4,EXE=16,LST=64,BASE=WVALS
+         LTZREGS
+         LTORG
+*  Eleven lanes the fold reaches and a twelfth it must not. Each frame
+*  is the source, the lane a shuffle wants, the exec snapshot, and
+*  five doublewords of nothing standing in for a real value frame.
+WVALS    DS    0D
+         DC    XL8'0000000000000001',XL8'0000000000000002'
+         DC    XL8'0000000000000001',5XL8'00'
+         DC    XL8'0000000000000000',XL8'0000000000000000'
+         DC    XL8'0000000000000001',5XL8'00'
+         DC    XL8'0000000000000003',XL8'0000000000000001'
+         DC    XL8'0000000000000001',5XL8'00'
+         DC    XL8'0000000000000007',XL8'0000000000000003'
+         DC    XL8'0000000000000000',5XL8'00'
+         DC    XL8'0000000000000005',XL8'0000000000000000'
+         DC    XL8'0000000000000001',5XL8'00'
+         DC    XL8'0000000000000000',XL8'0000000000000001'
+         DC    XL8'0000000000000001',5XL8'00'
+         DC    XL8'0000000000000000',XL8'0000000000000002'
+         DC    XL8'0000000000000001',5XL8'00'
+         DC    XL8'0000000000000008',XL8'0000000000000003'
+         DC    XL8'0000000000000001',5XL8'00'
+         DC    XL8'0000000000000005',XL8'0000000000000003'
+         DC    XL8'0000000000000001',5XL8'00'
+         DC    XL8'00000000FFFFFFFF',XL8'0000000000000000'
+         DC    XL8'0000000000000001',5XL8'00'
+         DC    XL8'0000000000000003',XL8'0000000000000001'
+         DC    XL8'0000000000000001',5XL8'00'
+         DC    XL8'0000000000000099',XL8'0000000000000000'
+         DC    XL8'0000000000000001',5XL8'00'
+         END

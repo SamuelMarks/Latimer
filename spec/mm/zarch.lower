@@ -1,0 +1,30 @@
+# What src/be/z emits for each rung of the two ladders.
+#
+# Read off lt_z.c: zfen writes BCR 14,0 and only for sc, facc calls it before
+# an access unless the access is an acquire and after it unless it is a
+# release, and neither reads the scope. So the shape is x86's exactly, which
+# is what it should be, since both machines give an acquire and a release for
+# nothing and charge only for the store to load pair.
+#
+# A read-modify-write here is COMPARE AND SWAP in a loop with a plain load in
+# front of it, so it is two events where gen/ltherd.ml has one. Merging them
+# can only make more cycles and so would answer more narrowly than the
+# machine, which would read as a proof without being one. Unanswered instead.
+#
+# This file is the emitter's behaviour and not the machine's, which is why it
+# is separate from spec/mm/zarch.model.
+
+isa     mm
+format  lower
+source  latimer
+model   zarch
+
+refuse  rmw
+
+hfen    bcr14    sc  system
+
+fence   sc       any  bcr14
+fence   any      any  nofence
+
+acc     sc       any  bcr14    relaxed system  bcr14
+acc     any      any  nofence  relaxed system  nofence

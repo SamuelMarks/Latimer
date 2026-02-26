@@ -1,0 +1,25 @@
+# What src/be/x86 emits for each rung of the two ladders.
+#
+# Read off lt_x86.c: mfen writes MFENCE and only for sc, facc calls it before
+# an access unless the access is an acquire and after it unless the access is
+# a release, and neither reads the scope at all. So an acquire, a release and
+# an acqrel all come out as a plain access, which is what TSO gives them for
+# nothing, and only sc costs an instruction.
+#
+# This file is the emitter's behaviour and not the machine's, which is why it
+# is separate from spec/mm/x86.model. It is read from the source rather than
+# generated from it, so it is a transcription and can be wrong the way any
+# transcription can.
+
+isa     mm
+format  lower
+source  latimer
+model   x86
+
+hfen    mfence   sc  system
+
+fence   sc       any  mfence
+fence   any      any  nofence
+
+acc     sc       any  mfence   relaxed system  mfence
+acc     any      any  nofence  relaxed system  nofence

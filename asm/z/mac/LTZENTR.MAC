@@ -1,0 +1,35 @@
+         MACRO
+&NAME    LTZENTR
+.*  LTZENTR -- prologue. z/OS linkage, because the tail of a kernel
+.*  is an SVC 35 and a save area chain is what you expect to walk.
+.*  Linux on Z wants its own pair, not an option on these.
+.*
+.*  R13 ends up at:  +0  the 18 fullword area, chained both ways
+.*                  +72  CSECT name, so you can find it by eye
+.*                  +80  R13,R14,R15,R0-R12 at 64 bits, which is
+.*                       the bit the fullword area cannot hold
+.*
+.*  No datestamp, unlike SUBENTRY. Same input, same bytes.
+.*  Clobbers R13 and R15. Pairs with LTZEXIT.
+         GBLB  &LTZ1ST
+         AIF   ('&NAME' NE '').NAMED
+         MNOTE 8,'LTZENTR NEEDS A NAME, IT IS WHAT STARTS THE CSECT'
+         MEXIT
+.NAMED   ANOP
+&NAME    CSECT
+         STM   14,12,12(13)        into the area we were handed
+         BRAS  15,A&SYSNDX         R15 -> our area, and step over it
+S&SYSNDX DC    18F'0'              the eighteen fullword area
+         DC    CL8'&NAME'          eyecatcher
+G&SYSNDX DC    16D'0'              R13,R14,R15,R0-R12 at 64 bits apiece
+A&SYSNDX DS    0H
+         AIF   (&LTZ1ST).HAVEQU
+&LTZ1ST  SETB  1
+LTZ@G    EQU   G&SYSNDX-S&SYSNDX   where the wide copy starts
+.HAVEQU  ANOP
+         STMG  13,12,LTZ@G(15)     the halves the fullword area drops
+         ST    15,8(,13)           forward chain, in that area
+         ST    13,4(,15)           back chain, in ours
+         LR    13,15
+         USING S&SYSNDX,13
+         MEND

@@ -1,0 +1,9 @@
+# hdp 6.0.0: the registers hdp_v6_0.c touches when it is clock gated.
+block   hdp 6 0 0
+offset  include/asic_reg/hdp/hdp_6_0_0_offset.h
+mask    include/asic_reg/hdp/hdp_6_0_0_sh_mask.h
+
+p HDP_CLK_CNTL
+p HDP_MEM_POWER_CTRL
+p HDP_HOST_PATH_CNTL
+p HDP_MISC_CNTL
