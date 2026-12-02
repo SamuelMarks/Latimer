@@ -103,7 +103,7 @@ static const char *DEVS;
 static hdet_t   HD;
 static hdhost_t HOST;
 static const char *SONM = LN_SHIM;
-static int      PASSM;
+static int      PASSM, INST;
 
 /* ---- Paths ---- */
 
@@ -221,7 +221,10 @@ static int root(void)
         if (strcmp(SUB, ROOT) == 0) break;
         copy(ROOT, sizeof ROOT, SUB);
     }
-    return -1;
+    if (selfdir(ROOT, sizeof ROOT) != 0) return -1;
+    if (join(HERE, sizeof HERE, ROOT, LN_SHIM) != 0 || mtime(HERE) < 0) return -1;
+    INST = 1;
+    return 0;
 }
 
 /* ---- How old the shim is ---- */
@@ -658,8 +661,9 @@ static void brief(long long shimt, long long srct)
     when(srct, b, sizeof b);
     if (QUIET) return;
     fprintf(stderr, "latimer: shim %s, built %s\n", SHIM, a);
-    fprintf(stderr, "latimer: tree %s, newest source %s%s\n", ROOT, b,
-           QOVR != 0u ? " (the walk hit its ceiling)" : "");
+    if (INST) fprintf(stderr, "latimer: installed in %s\n", ROOT);
+    else fprintf(stderr, "latimer: tree %s, newest source %s%s\n", ROOT, b,
+                 QOVR != 0u ? " (the walk hit its ceiling)" : "");
     if (PASSM) {
         fprintf(stderr, "latimer: the program links ROCm, so Palare sits "
                 "beneath its own runtime\n");
@@ -824,9 +828,9 @@ static int ready(long long *shimt, long long *srct)
     static const char *const WATCH[] = { "src", "include", "tables" };
 
     if (root() != 0) {
-        fprintf(stderr, "latimer: no Latimer tree above this program. Run it "
-                "from the tree, or point LATIMER_ROOT at the checkout that "
-                "holds src/, include/ and the shim\n");
+        fprintf(stderr, "latimer: no Latimer tree above this program and no "
+                "%s beside it. Run it from the tree, keep it beside its "
+                "shim, or point LATIMER_ROOT at the checkout\n", LN_SHIM);
         return -1;
     }
 #if defined(__linux__)
@@ -843,7 +847,7 @@ static int ready(long long *shimt, long long *srct)
         fprintf(stderr, "latimer: %s does not answer as Latimer's shim\n", SHIM);
         return -1;
     }
-    *srct = newest(WATCH, 3u);
+    *srct = INST ? -1 : newest(WATCH, 3u);
     brief(*shimt, *srct);
     sense();
     if (PASSM && getenv("LT_LAENE") == NULL) {

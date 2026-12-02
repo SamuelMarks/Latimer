@@ -59,3 +59,7 @@ CLAUDE.md
 /pythia/gen/nvo5000
 /pythia/gen/nvs4000
 __pycache__/
+
+# What tools/package.sh leaves in the root
+/latimer-*.tar.gz
+/latimer-*.zip
