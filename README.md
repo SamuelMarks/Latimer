@@ -1,6 +1,7 @@
-<p align="center"><img src="assets/latimer-logo.png" alt="Latimer" width="720"></p>
-
-# LATIMER
+<div align="center">
+  <img src="assets/latimer-logo.png" alt="Latimer" width="720">
+  <h1>LATIMER</h1>
+</div>
 
 Latimer is a dynamic binary translator that allows a user to run already compiled programs on multiple different GPUs as well as CPUs. 
 
