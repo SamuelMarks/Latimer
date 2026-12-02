@@ -680,7 +680,7 @@ static int fresh(long long shimt, long long srct)
             "'make %s', which plain 'make' does not.\n",
             PASSM ? "passing" : "shim");
     if (!FORCE) return -1;
-    fprintf(stderr, "latimer: -f given, running the stale shim anyway\n");
+    fprintf(stderr, "latimer: no -f's given ey? running the stale shim anyway\n");
     return 0;
 }
 
@@ -720,7 +720,8 @@ static int verdict(void)
                 "from PTX\n", NSASS + NPTX, NSASS + NPTX == 1u ? "" : "s",
                 NSASS, NPTX);
     for (uint32_t i = 0; i < NPTXS; i++)
-        fprintf(stderr, "latimer: PTX carried %s, not native SASS\n", PTXK[i]);
+        fprintf(stderr, "latimer: tell Zane to hurry up the SASS work, PTX carried "
+                "%s not native SASS\n", PTXK[i]);
     for (uint32_t i = 0; i < NSHOWN; i++)
         fprintf(stderr, "latimer: refused %s\n", HOLES[i]);
     return 0;
@@ -733,6 +734,19 @@ static int usage(FILE *f)
 "vendor's.\n"
 "\n"
 "usage: latimer [options] program [args...]\n"
+"       latimer WORD [args...]\n"
+"\n"
+"  run K           one kernel on the best host here\n"
+"  doctor          what this machine can use, and one kernel on each host\n"
+"  check           the same as doctor\n"
+"  list K          the kernels in a file\n"
+"  env             every setting you can change\n"
+"  trace K NAME    run a kernel and print what Latimer saw\n"
+"  debug K NAME    walk a kernel one operation at a time\n"
+"  scan K...       lower a pile of kernels and tally what refused\n"
+"  asm ...         the SASS assembler\n"
+"\n"
+"A program whose name is one of those words is ./run, ./check and so on.\n"
 "\n"
 "  -n, --dry-run   say what would happen and do not run it\n"
 "  -f, --force     run even when the shim is older than the tree\n"
@@ -753,7 +767,7 @@ static int usage(FILE *f)
 "  make shim ltdemo\n"
 "  ./latimer ./ltdemo tests/kernels/tri_vadd.cubin\n"
 "\n"
-"To translate a kernel with no program around it, use ltrun instead.\n");
+"To translate a kernel with no program around it, use latimer run.\n");
     return LN_EARG;
 }
 
@@ -859,12 +873,104 @@ static int ready(long long *shimt, long long *srct)
     return fresh(*shimt, *srct);
 }
 
+/* ---- The other tools, by a word ---- */
+
+typedef struct {
+    const char *word;
+    const char *tool;
+    const char *lead;
+} verb_t;
+
+static const verb_t VERB[] = {
+    { "run",    "ltrun",  NULL      },
+    { "doctor", "ltrun",  "--check" },
+    { "check",  "ltrun",  "--check" },
+    { "list",   "ltrun",  "-l"      },
+    { "env",    "ltrun",  "--env"   },
+    { "trace",  "ltrace", NULL      },
+    { "debug",  "ltdbg",  NULL      },
+    { "scan",   "scan",   NULL      },
+    { "asm",    "ltas",   NULL      }
+};
+
+#define LN_NVERB ((uint32_t)(sizeof VERB / sizeof VERB[0]))
+#define LN_VARG  256
+
+static int hand(const verb_t *v, int argc, char **argv)
+{
+    static char dir[LN_PATH], tool[LN_PATH], name[64];
+
+    if (argc < 0 || argc > LN_VARG) {
+        fprintf(stderr, "latimer: can't park your arguments there mate, %s takes "
+                "at most %d\n", v->word, LN_VARG);
+        return LN_EARG;
+    }
+    copy(name, sizeof name, v->tool);
+#ifdef _WIN32
+    cat(name, sizeof name, ".exe");
+#endif
+    if (selfdir(dir, sizeof dir) != 0 || join(tool, sizeof tool, dir, name) != 0
+        || mtime(tool) < 0) {
+        fprintf(stderr, "latimer: %s needs %s next to this program, and it is not "
+                "there. run 'make %s' so the thing actually can work\n",
+                v->word, name, v->tool);
+        return LN_ESET;
+    }
+#ifdef _WIN32
+    {
+        STARTUPINFOA        si;
+        PROCESS_INFORMATION pi;
+        DWORD               st = 0u;
+
+        CMD[0] = '\0';
+        quote(tool);
+        if (v->lead != NULL) quote(v->lead);
+        for (int i = 0; i < argc; i++) quote(argv[i]);
+        memset(&si, 0, sizeof si);
+        si.cb = (DWORD)sizeof si;
+        memset(&pi, 0, sizeof pi);
+        if (CreateProcessA(tool, CMD, NULL, NULL, TRUE, 0, NULL, NULL, &si, &pi) == 0) {
+            fprintf(stderr, "latimer: cannot start %s, error %lu\n", tool,
+                    (unsigned long)GetLastError());
+            return LN_ESET;
+        }
+        (void)WaitForSingleObject(pi.hProcess, INFINITE);
+        (void)GetExitCodeProcess(pi.hProcess, &st);
+        (void)CloseHandle(pi.hThread);
+        (void)CloseHandle(pi.hProcess);
+        return (int)st;
+    }
+#else
+    {
+        static char *av[LN_VARG + 3];
+        int          n = 0;
+
+        av[n++] = tool;
+        if (v->lead != NULL) {
+            static char lead[32];
+            copy(lead, sizeof lead, v->lead);
+            av[n++] = lead;
+        }
+        for (int i = 0; i < argc; i++) av[n++] = argv[i];
+        av[n] = NULL;
+        (void)execv(tool, av);
+        fprintf(stderr, "latimer: cannot start %s\n", tool);
+        return LN_ESET;
+    }
+#endif
+}
+
 int main(int argc, char **argv)
 {
     long long shimt = -1, srct = -1;
-    int       k = flags(argc, argv);
-    int       code = 0, v;
+    int       k, code = 0, v;
 
+    for (uint32_t i = 0; argc > 1 && i < LN_NVERB; i++)
+        if (strcmp(argv[1], VERB[i].word) == 0)
+            return hand(&VERB[i], argc - 2, argv + 2);
+    if (argc > 1 && strcmp(argv[1], "help") == 0) return usage(stdout) - LN_EARG;
+
+    k = flags(argc, argv);
     if (k == -2)                      return usage(stdout) - LN_EARG;
     if (k < 0 || (k >= argc && !DRY)) return usage(stderr);
     if (k < argc && findp(argv[k]) != 0) return LN_ESET;
