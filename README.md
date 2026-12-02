@@ -6,9 +6,9 @@ Latimer is a dynamic binary translator that allows a user to run already compile
 
 ## Getting started
 
-There are prebuilt binaries on the [releases page](https://github.com/Zaneham/Latimer/releases) if you'd rather not build it. Unpack one and run the same commands from inside it, without the `make`.
+There are prebuilt binaries on the [releases page](https://github.com/Zaneham/Latimer/releases) if you'd rather not build it and just want to work with the thing. Unpack one and run the same commands from inside it, without the `make`.
 
-You need a C compiler, NASM and make. You don't need a GPU, and you only need OCaml if you change something under `spec/`, because the generated tables are checked in.
+You need a C compiler (most will do please check below), NASM and make. You don't need a GPU, and you only need OCaml if you change something under `spec/`, because the generated tables are checked in.
 
     make
     ./ltrun --host cpu tests/tri_vadd.hsaco
