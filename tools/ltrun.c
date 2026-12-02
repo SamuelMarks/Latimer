@@ -1687,7 +1687,7 @@ static int armamd(const char *name)
 #endif
 }
 
-#define CK_GUEST "tests/tri_vadd.cubin"
+#define CK_GUEST "tests/kernels/tri_vadd.cubin"
 
 static int doctor(void)
 {
@@ -1749,8 +1749,8 @@ static int usage(FILE *f)
 "debugger until it stops one operation short, and ltrun names the abend dump\n"
 "it wrote: the lane, the operation, its values and the address it reached for.\n"
 "\n"
-"  ltrun tests/tri_vadd.hsaco\n"
-"  ltrun --host nv tests/tri_vadd.cubin\n"
+"  ltrun tests/kernels/tri_vadd.hsaco\n"
+"  ltrun --host nv tests/kernels/tri_vadd.cubin\n"
 "  ltrun --check\n", LT_K_VALUE);
     return 2;
 }

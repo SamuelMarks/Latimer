@@ -2,30 +2,19 @@
          LTZWAVE &STR=,&NL=,&WID=,&EXE=,&LST=,&BASE=
 .*  LTZWAVE -- the twelve cross-lane operations, planted once.
 .*
-.*  A wave machine answers ballot in one instruction because every lane
-.*  is live at once. This host runs one lane at a time, so the lanes
-.*  are rows of storage and the answer is a fold over them. Written
-.*  once here rather than unrolled into sixty-four copies per call.
+.*  This host runs one lane at a time, so the lanes are rows of
+.*  storage and each answer is a fold over them. The barrier src/be/z
+.*  emits in front of the call is what makes that legal. Same answers
+.*  as src/ir/lt_lane.c, and if the two disagree the IR is right.
 .*
-.*  The barrier in front of the call is what makes this legal: every
-.*  lane has reached it and written its source slot before any lane
-.*  comes back to fold them. src/be/z emits that, not this file.
+.*  Assembled in, because they are true of the whole program:
 .*
-.*  Same answers as src/ir/lt_lane.c, which is what the other hosts
-.*  call. If the two ever disagree, one of them is wrong and the IR
-.*  is not.
-.*
-.*  Six things are true of the whole program, so they are assembled
-.*  in rather than passed:
-.*
-.*    STR   bytes one lane frame accounts for, so a wave spans WID
-.*          of them however they are arranged inside
+.*    STR   bytes one lane frame accounts for
 .*    NL    lanes the block runs
 .*    WID   how wide a wave is, the guest's answer and not the host's
 .*    EXE   byte offset of a lane's exec snapshot inside its frame
-.*    LST   bytes from one lane of a wave to the next. Equal to STR
-.*          when a lane owns a contiguous frame, and eight when the
-.*          frame is transposed and a value owns the contiguous run
+.*    LST   bytes from one lane of a wave to the next. STR when a lane
+.*          owns a contiguous frame, eight when it is transposed
 .*    BASE  lane zero's frame
 .*
 .*  In    R0  1 when the type is signed
@@ -35,20 +24,12 @@
 .*        R11 the lane asking, the emitter's own lane counter
 .*  Out   R3  the answer
 .*  Link  R14
-.*  Clobbers R0-R7, R10 and R14. R8, R9 and R11-R15 are the
-.*  caller's and stay put. R15 in particular, because it is the
-.*  stack pointer everywhere but z/OS and this code is the same
-.*  code under both linkages.
+.*  Clobbers R0-R7, R10 and R14. R15 stays put, because it is the
+.*  stack pointer everywhere but z/OS.
 .*
-.*  A lane whose exec snapshot is zero takes no part: its ballot bit
-.*  is nought, it casts no vote, and it contributes the reduction's
-.*  identity. spec/ir/ops.spec closed that question and this is it.
-.*
-.*  Reductions fold downwards, last lane of the wave to first. All six
-.*  are associative and commutative so the direction is free, and
-.*  downwards costs one BRCT where upwards costs a compare.
-.*
-.*  Planted at most once however many times it is written.
+.*  A lane whose exec snapshot is zero takes no part and contributes
+.*  the reduction's identity. Reductions fold downwards, last lane to
+.*  first, because that costs one BRCT.
          GBLB  &LTZWAV1
          AIF   (&LTZWAV1).DONE
 &LTZWAV1 SETB  1
@@ -95,11 +76,9 @@ LTWMAX   LGHI  R7,10               redmax
 *=====================================================================*
 *  Which lanes this fold reaches.                                     *
 *                                                                     *
-*  The wave is the guest's, so a fold covers the wave holding this    *
-*  lane and no other. The width is a power of two, so rounding a lane *
-*  down to its wave is an AND with the negated width rather than a    *
-*  divide. A block whose lane count is not a multiple of the width    *
-*  ends in a short wave, hence the clamp.                             *
+*  A fold covers the wave holding this lane and no other. The width   *
+*  is a power of two, so rounding down to the wave is an AND. The     *
+*  last wave of a block can be short, hence the clamp.                *
 *=====================================================================*
 LTZWGO   DS    0H
          LARL  R10,LTZWDAT
@@ -125,15 +104,11 @@ LTZWGN   DS    0H
 *=====================================================================*
 *  The type's width as a mask, and its sign bit.                      *
 *                                                                     *
-*  Slots are doublewords whatever the type is, so a value arrives     *
-*  carrying whatever the last writer left above its own width. The    *
-*  mask here is what makes redadd.u8 wrap at eight bits rather than   *
-*  at sixty-four.                                                     *
-*                                                                     *
-*  The sign bit is nought for an unsigned type, and that one value    *
-*  turns the signed compare below into the unsigned one. Flipping the *
-*  top bit of the width maps signed order onto unsigned order, so     *
-*  redmin and redmax cost one compare rather than two shifts each.    *
+*  Slots are doublewords, so a value arrives with whatever the last   *
+*  writer left above its width. The mask is what makes redadd.u8      *
+*  wrap at eight bits. Flipping the sign bit maps signed order onto   *
+*  unsigned, so redmin and redmax cost one compare, and for an        *
+*  unsigned type the sign bit is nought.                              *
 *=====================================================================*
          LCGR  R1,R6
          AGHI  R1,64               sixty-four less the type's width
@@ -248,14 +223,10 @@ LTZWSHF  DS    0H
 *=====================================================================*
 *  LTWFST -- readfrst, the value in the lowest lane that is on.       *
 *                                                                     *
-*  Walks forward from the first lane of the wave and stops at the     *
-*  first exec bit that is set, which is the definition. With no lane  *
-*  on at all the answer is lane zero of the wave, which is what the   *
-*  RDNA4 pseudocode forces and why R3 is seeded before the walk       *
-*  rather than left at nought.                                        *
-*                                                                     *
-*  The read overrides the mask. Only the choice of lane respects it,  *
-*  so an off lane's slot is read rather than skipped.                 *
+*  Walks forward and stops at the first exec bit that is set. With    *
+*  no lane on the answer is lane zero of the wave, which is what the  *
+*  RDNA4 pseudocode forces, so R3 is seeded before the walk. Only     *
+*  the choice of lane respects the mask, the read does not.           *
 *=====================================================================*
 LTZWFST  DS    0H
          LG    R4,LTZWSTR(,R10)
@@ -280,11 +251,8 @@ LTZWFT   DS    0H
 *=====================================================================*
 *  LTWADD, LTWAND, LTWOR, LTWXOR, LTWMIN, LTWMAX.                     *
 *                                                                     *
-*  An off lane contributes the identity, which is what makes the fold *
-*  come out the same whether it is skipped or folded. Nought for add, *
-*  or and xor, all ones for and, and the type's own limit for min and *
-*  max. That last pair reads backwards and is right: the identity of  *
-*  a minimum is the largest value the type holds.                     *
+*  An off lane contributes the identity: nought for add, or and xor,  *
+*  all ones for and, and the type's own limit for min and max.        *
 *=====================================================================*
 LTZWRED  DS    0H
          LG    R3,LTZWMSK(,R10)

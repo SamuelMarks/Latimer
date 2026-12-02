@@ -613,7 +613,7 @@ static uint64_t loadko(int fd, uint32_t off, uint64_t *kd, int spoil)
 {
     const lt_sym_t *s;
     uint64_t        h = 0u;
-    uint32_t        n = rdb("tests/tri_vadd.hsaco", HSACO, sizeof HSACO), top;
+    uint32_t        n = rdb("tests/kernels/tri_vadd.hsaco", HSACO, sizeof HSACO), top;
 
     if (n == 0u) return 0u;
     if (lt_load(&TKM, HSACO, n) != LT_OK) return 0u;
@@ -643,7 +643,7 @@ static void kfd17(void)
     CHECK(fd > 0);
     memset(SLAB, 0, sizeof SLAB);
     CHEQI(mkq(fd, 0u, &qid, &db), 0);
-    if (loadko(fd, 32768u, &kd, 0) == 0u) SKIP("no tests/tri_vadd.hsaco");
+    if (loadko(fd, 32768u, &kd, 0) == 0u) SKIP("no tests/kernels/tri_vadd.hsaco");
     CHEQI(lt_dvnkr(dv()), 0);
     CHECK(lt_dvkat(dv(), kd) == NULL);
 
@@ -1235,7 +1235,7 @@ static void kfd32(void)
     memset(SLAB, 0, sizeof SLAB);
     CHEQI(mkq(fd, 0u, &qa, &da), 0);
     if (loadko(fd, 32768u, &bad, 1) == 0u)
-        SKIP("no tests/tri_vadd.hsaco, or no site to spoil in it");
+        SKIP("no tests/kernels/tri_vadd.hsaco, or no site to spoil in it");
 
     ka1 = at(TK_RING + 1024u);
     sg1 = at(TK_RING + 2048u);
@@ -1258,7 +1258,7 @@ static void kfd32(void)
 
     CHECK(lt_dvon(dv()));
     CHEQI(mkq(fd, 8192u, &qb, &dbb), 0);
-    if (loadko(fd, 65536u, &good, 0) == 0u) SKIP("no tests/tri_vadd.hsaco");
+    if (loadko(fd, 65536u, &good, 0) == 0u) SKIP("no tests/kernels/tri_vadd.hsaco");
     ka2 = at(8192u + TK_RING + 1024u);
     sg2 = at(8192u + TK_RING + 2048u);
     setka(ka2);

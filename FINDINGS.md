@@ -757,7 +757,7 @@ sm_89 in `LT_CU_SM`, and `tests/layers.sh` fails the build if `LT_S_SM` is typed
 outside the mapping. Augur found that module-level `.nv.info` attribute `0x2f`
 is the register count, 114 of 114 against `cuFuncGetAttribute` `NUM_REGS`.
 
-Found reading offset 48 of all 86 corpus cubins and `tests/tri_vadd.cubin` (87
+Found reading offset 48 of all 86 corpus cubins and `tests/kernels/tri_vadd.cubin` (87
 of 87), and the nvcc forms in `obj/crt/eflags.jrnl` against the fatbin entry
 header. The low byte 0x04 and high byte 0x06 are still unexplained.
 
@@ -1441,7 +1441,7 @@ runtime divides by.
 
 ### ROCm 5.7.1 refuses code object v6, and 6.2.4 loads it
 
-`tests/tri_vadd.hsaco` has `EI_ABIVERSION` 4, code object v6. 5.7.1's
+`tests/kernels/tri_vadd.hsaco` has `EI_ABIVERSION` 4, code object v6. 5.7.1's
 `AmdHsaCode::GetCodeObjectVersion` (`libamdhsacode/amd_hsa_code.cpp:463`) stops
 at `ELFABIVERSION_AMDGPU_HSA_V5`, so `hsa_executable_load_agent_code_object`
 returns `HSA_STATUS_ERROR_INVALID_CODE_OBJECT` without an ioctl, and clang 18 at
@@ -2027,7 +2027,7 @@ dilation and three ways to skip a tap) holds `blas07`'s bound on both hosts, `nu
 = (K+4) * 2^-24` with K the trip count, worst relative error 1.02e-07 against
 1.13e-06, and its 136 outputs are identical on the card and x86.
 
-Found by `gst29` to `gst32` over Booth's unedited `tests/ggml_ct1d.ptx`, three
+Found by `gst29` to `gst32` over Booth's unedited `tests/kernels/ggml_ct1d.ptx`, three
 blocks of 64 with 56 lanes exiting early. Still open is whether `div.s32` and
 `rem.s32` agree at negative dividends.
 
@@ -2035,7 +2035,7 @@ blocks of 64 with 56 lanes exiting early. Still open is whether `div.s32` and
 
 ### A CDNA kernel runs on an Ada card
 
-`tests/tri_vadd.hsaco`, `tests/tri_vadd_942.hsaco` and `tests/mtx_vadd.hsaco`
+`tests/kernels/tri_vadd.hsaco`, `tests/kernels/tri_vadd_942.hsaco` and `tests/kernels/mtx_vadd.hsaco`
 (gfx1100, gfx942, gfx1100, all wave64 by their descriptors) translate and run on
 the 4060 Ti, sixteen elements right. `width()` in `src/be/nv/lt_nvbe.c` is only
 reached from `sreg lane`, the six reductions and the cross-lane family, so
@@ -2059,7 +2059,7 @@ span, which would hang the wave. The copy kernel idiom emits at wave64 in 47
 dwords, 32 registers, 8192 bytes of shared scratch and two barriers.
 
 Found by `nvs10` (all thirty cross-lane operations at wave 64, forty rounds of
-sixty-four lanes against x86) and `gst15` over gfx942 `tests/w64_lane.s`, which
+sixty-four lanes against x86) and `gst15` over gfx942 `tests/kernels/w64_lane.s`, which
 reads lane 40 with `v_readlane_b32` and all of VCC with `s_cbranch_vccz` (61 IR
 operations, 133 dwords, 38 registers, all lanes right). RTX 4060 Ti, driver
 12.6. Still open is one thread holding two lanes (ten predicate registers
@@ -2139,7 +2139,7 @@ both widths, as `tests/mtx.want` has said since the b64 rows went in.
 
 ### A tiled sgemm built for CDNA3, RDNA3 and RDNA4 runs on the 4060 Ti
 
-`tests/tile_sgemm.cl` is a 64x64x64 single precision multiply, 16 by 16 tiles
+`tests/kernels/tile_sgemm.cl` is a 64x64x64 single precision multiply, 16 by 16 tiles
 through 2048 bytes of LDS, a barrier either side, 256 work items a group on a 4
 by 4 grid.
 
@@ -2153,15 +2153,15 @@ gfx1200     32      327            two bar for two signal and wait pairs
 All hold `blas07`'s bound (`gam * mag`, `nu = (K + 4) * 2^-24`, 4.05e-06 at K =
 64) with worst relative error 7.68e-08, and all 4096 floats match x86 exactly.
 It also lowers at gfx900, gfx90a and gfx1030, and all eight targets now.
-`blas12`'s plain sgemm (`tests/tri_sgemm.ptx`, a thread a row, a block-y a
+`blas12`'s plain sgemm (`tests/kernels/tri_sgemm.ptx`, a thread a row, a block-y a
 column) had only ever been emitted (`lt_xemit`, `lt_semit`, `lt_remit`,
 `lt_aemit`, `lt_kemit` and `lt_nemit`), and it runs in 109 operations and a 4848
 byte cubin, worst error 1.02e-07. That PTX moved out of a string in
 `tests/tblas.c`, and it isn't `sgemm.ptx` because `tests/layers.sh` would read
 `src/blas/lt_cbl.c` naming the routine `sgemm` as the library naming a test.
 
-The builds are `tests/tile_sgemm_942.hsaco`, `tests/tile_sgemm_1100.hsaco` and
-`tests/tile_sgemm_1200.hsaco`. Found by `gst13` to `gst23`, built with LLVM
+The builds are `tests/kernels/tile_sgemm_942.hsaco`, `tests/kernels/tile_sgemm_1100.hsaco` and
+`tests/kernels/tile_sgemm_1200.hsaco`. Found by `gst13` to `gst23`, built with LLVM
 18.1.8 (`C:/LLVM/bin/clang.exe`, `--target=amdgcn-amd-amdhsa -mcpu=gfx942` and
 so on) and `tools/gcorpus.sh`'s OpenCL options. RTX 4060 Ti, sm89, driver 12.6.
 
@@ -2179,7 +2179,7 @@ per-lane scratch through the private aperture in seven instructions. 250 live
 values spill 31, all scalar. 300 spill 131, 48 scalar until the pool ends at s95
 and 83 to scratch. 900 refuse `nohreg`, the spill area being 512 slots.
 
-Found lowering `tests/tile_sgemm_942.hsaco` and the copy kernel. Every byte
+Found lowering `tests/kernels/tile_sgemm_942.hsaco` and the copy kernel. Every byte
 disassembles at both targets (2205 and 2025 instructions for 300 uniform values,
 3096 and 2842 divergent), `make assay` agrees 250 of 250 and 251 of 251, and
 `amd26` runs a gfx942 block back through the GCN front end on x86 (125 values in

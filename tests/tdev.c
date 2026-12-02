@@ -248,7 +248,7 @@ static void dev07(void)
     uint32_t n = 8u, w = 4u;
 
     if (!host()) SKIP("no native back end on this host");
-    if (slurp("tests/tri_vadd.cubin") == 0u) SKIP("no tri_vadd.cubin here");
+    if (slurp("tests/kernels/tri_vadd.cubin") == 0u) SKIP("no tri_vadd.cubin here");
     for (int i = 0; i < 8; i++) { ha[i] = (float)i; hb[i] = 2.0f * (float)i; }
 
     CHEQI(cuInit(0u), CUDA_SUCCESS);
@@ -285,7 +285,7 @@ static void dev08(void)
     uint32_t k = 3u, n = 4u;
 
     if (!host()) SKIP("no native back end on this host");
-    if (slurp("tests/dev_two.cubin") == 0u) SKIP("no dev_two.cubin here");
+    if (slurp("tests/kernels/dev_two.cubin") == 0u) SKIP("no dev_two.cubin here");
     for (int i = 0; i < 8; i++) buf[i] = i;
 
     CHEQI(cuInit(0u), CUDA_SUCCESS);
@@ -317,7 +317,7 @@ static void dev09(void)
 {
     void *m = NULL, *f = NULL;
 
-    if (slurp("tests/dev_two.cubin") == 0u) SKIP("no dev_two.cubin here");
+    if (slurp("tests/kernels/dev_two.cubin") == 0u) SKIP("no dev_two.cubin here");
     CHEQI(cuInit(0u), CUDA_SUCCESS);
     CHEQI(cuModuleLoadData(&m, CUB), CUDA_SUCCESS);
     CHEQI(cuModuleGetFunction(&f, m, "twice"), CUDA_SUCCESS);
@@ -660,7 +660,7 @@ static void dev19(void)
     uint32_t n = 5u;
 
     if (!host()) SKIP("no native back end on this host");
-    if (slurp("tests/cmp64.cubin") == 0u) SKIP("no cmp64.cubin here");
+    if (slurp("tests/kernels/cmp64.cubin") == 0u) SKIP("no cmp64.cubin here");
     for (int i = 0; i < 8; i++) buf[i] = 0;
 
     CHEQI(cuInit(0u), CUDA_SUCCESS);

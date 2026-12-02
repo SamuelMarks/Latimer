@@ -1,26 +1,19 @@
 *
-*  ltzexec.mlc  --  EXEC for the scalar z host, and a test that runs  
-*  it under z390 so a mainframe is not required to find out.          
-*                                                                     
-*  There are no mask registers on z, so a wave64 EXEC is a doubleword 
-*  and the whole thing is NG, LTGR and CGR. That is not a weakness of 
-*  the host, it is what scalar mode is: one lane at a time, and the   
-*  mask is bookkeeping rather than machine state.                     
-*                                                                     
-*  Internal convention, not the C one. R2 in, R3 out, R14 back. The   
-*  framing is z/OS linkage, see asm/z/mac/LTZENTR.MAC.                
-*                                                                     
-*  Every routine below is the same answer as asm/x86/lt_vexec.asm and 
-*  the tests are the same tests. If the two ever disagree then one    
-*  host is wrong and the IR is not, which is why it is written twice. 
-*                                                                     
-*  The macros come out of asm/z/mac, which is ours. Nothing here     
-*  reaches into z390's library, so this also assembles under HLASM.   
-*                                                                     
-*  z390's bash drivers are broken on Windows, bash/asmlg hands Java a 
-*  POSIX path for sysmac. Use bat/ASMLG.BAT with sysmac(+asm/z/mac).  
-*                                                                     
-*  (c) 2026 Zane Hambly.                                              
+*  ltzexec.mlc  --  EXEC for the scalar z host, and a test that runs
+*  it under z390.
+*
+*  There are no mask registers on z, so a wave64 EXEC is a doubleword
+*  and the whole thing is NG, LTGR and CGR. R2 in, R3 out, R14 back.
+*  The framing is z/OS linkage, see asm/z/mac/LTZENTR.MAC.
+*
+*  Same answers and same tests as asm/x86/lt_vexec.asm. If the two
+*  ever disagree, one host is wrong and the IR is not.
+*
+*  The macros are ours, in asm/z/mac, so this assembles under HLASM
+*  too. On Windows use bat/ASMLG.BAT with sysmac(+asm/z/mac), because
+*  z390's bash drivers hand Java a POSIX path.
+*
+*  (c) 2026 Zane Hambly.
 *
 LTZEXEC  LTZENTR
          LGHI  R8,0
@@ -131,9 +124,8 @@ LTEGET   DS    0H
 *=====================================================================*
 *  LTESET  --  replace EXEC outright.  in R2                          *
 *                                                                     *
-*  popexec and nothing else. It does not AND and it does not check    *
-*  that the new mask is a subset, it replaces. Widening is legal here *
-*  because the only caller is a pop restoring a mask we saved.        *
+*  popexec. It replaces and does not AND, so it can widen, which is   *
+*  fine because the only caller is a pop restoring a saved mask.      *
 *=====================================================================*
 LTESET   DS    0H
          STG   R2,EXEC
@@ -141,9 +133,7 @@ LTESET   DS    0H
 *=====================================================================*
 *  LTEAND  --  narrow EXEC by a predicate.  in R2                     *
 *                                                                     *
-*  andexec, which can only turn lanes off. A lane already off stays   *
-*  off whatever the predicate says, and that falls out of AND being   *
-*  AND rather than out of anything written here.                      *
+*  andexec. It can only turn lanes off.                               *
 *=====================================================================*
 LTEAND   DS    0H
          LG    R3,EXEC
@@ -153,10 +143,9 @@ LTEAND   DS    0H
 *=====================================================================*
 *  LTBALL  --  which active lanes said yes.  in R2, out R3            *
 *                                                                     *
-*  The AND is the whole question. An off lane contributes a nought    *
-*  rather than whatever it last held, which is what AMD does. This is *
-*  written down as open in spec/ir/ops.spec, so if it settles the     *
-*  other way this line moves and so does the x86 one.                 *
+*  An off lane contributes a nought, which is what AMD does.          *
+*  spec/ir/ops.spec has this as open, so if it settles the other      *
+*  way this line moves and so does the x86 one.                       *
 *=====================================================================*
 LTBALL   DS    0H
          LG    R3,EXEC
@@ -178,9 +167,8 @@ VANY0    DS    0H
 *=====================================================================*
 *  LTVALL  --  did every active lane say yes.  in R2, out R3 as 0/1   *
 *                                                                     *
-*  Every active lane, not every lane. With no lanes on this answers   *
-*  yes, which is the vacuous truth and what a wave machine does. If   *
-*  that ever looks like a bug it is not, and this note is why.        *
+*  Every active lane, not every lane. No lanes on answers yes,        *
+*  which is what a wave machine does, and it is not a bug.            *
 *=====================================================================*
 LTVALL   DS    0H
          LG    R4,EXEC

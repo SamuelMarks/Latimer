@@ -409,7 +409,7 @@ static char GPTX[8192];
 
 static int rdptx(void)
 {
-    FILE  *f = fopen("tests/tri_sgemm.ptx", "rb");
+    FILE  *f = fopen("tests/kernels/tri_sgemm.ptx", "rb");
     size_t n;
 
     if (f == NULL) return 0;

@@ -610,7 +610,7 @@ static uint32_t slurp(const char *path)
 static void gcn33(void)
 {
     lt_gkd_t kd;
-    uint32_t n = slurp("tests/tri_vadd.hsaco");
+    uint32_t n = slurp("tests/kernels/tri_vadd.hsaco");
 
     CHNE(n, 0u);
     CHEQI(lt_load(&M, IMG, n), LT_OK);
@@ -672,13 +672,13 @@ static void vadd(const char *path, lt_gtgt_t want)
 
 static void gcn34(void)
 {
-    vadd("tests/tri_vadd.hsaco", LT_G_GFX1100);
+    vadd("tests/kernels/tri_vadd.hsaco", LT_G_GFX1100);
 }
 TH_REG("gcn", 34, "tri_vadd.hsaco for gfx1100 runs on x86 and adds", gcn34)
 
 static void gcn35(void)
 {
-    vadd("tests/tri_vadd_942.hsaco", LT_G_GFX942);
+    vadd("tests/kernels/tri_vadd_942.hsaco", LT_G_GFX942);
 }
 TH_REG("gcn", 35, "the same kernel for gfx942 runs on x86 and adds", gcn35)
 

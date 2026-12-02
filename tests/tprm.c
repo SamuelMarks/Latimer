@@ -56,7 +56,7 @@ static uint32_t rd32(const uint8_t *b)
 
 static void prm01(void)
 {
-    uint32_t n = slurp("tests/tri_vadd.hsaco", HS, (uint32_t)sizeof HS);
+    uint32_t n = slurp("tests/kernels/tri_vadd.hsaco", HS, (uint32_t)sizeof HS);
 
     CHNE(n, 0u);
     CHEQI(lt_load(&M, HS, n), LT_OK);
@@ -83,7 +83,7 @@ TH_REG("prm", 1, "an hsaco says where every argument sits", prm01)
 
 static void prm02(void)
 {
-    uint32_t n = slurp("tests/tri_vadd.cubin", HS, (uint32_t)sizeof HS);
+    uint32_t n = slurp("tests/kernels/tri_vadd.cubin", HS, (uint32_t)sizeof HS);
 
     CHNE(n, 0u);
     CHEQI(lt_load(&M, HS, n), LT_OK);
@@ -103,7 +103,7 @@ TH_REG("prm", 2, "the same kernel packs differently in a cubin", prm02)
 
 static void prm03(void)
 {
-    uint32_t n = slurp("tests/tri_vadd_942.hsaco", HS, (uint32_t)sizeof HS);
+    uint32_t n = slurp("tests/kernels/tri_vadd_942.hsaco", HS, (uint32_t)sizeof HS);
 
     CHNE(n, 0u);
     CHEQI(lt_load(&M, HS, n), LT_OK);
@@ -118,7 +118,7 @@ TH_REG("prm", 3, "an image with no metadata refuses, it does not guess", prm03)
 
 static void prm04(void)
 {
-    uint32_t n = slurp("tests/tri_vadd.hsaco", HS, (uint32_t)sizeof HS);
+    uint32_t n = slurp("tests/kernels/tri_vadd.hsaco", HS, (uint32_t)sizeof HS);
     uint32_t used = 0u, gap;
 
     CHNE(n, 0u);
@@ -142,7 +142,7 @@ TH_REG("prm", 4, "a pointer gets a buffer, an int gets a small number", prm04)
 
 static void prm05(void)
 {
-    uint32_t n = slurp("tests/tri_vadd.hsaco", HS, (uint32_t)sizeof HS);
+    uint32_t n = slurp("tests/kernels/tri_vadd.hsaco", HS, (uint32_t)sizeof HS);
     uint32_t u1 = 0u, u2 = 0u;
 
     CHNE(n, 0u);
@@ -212,7 +212,7 @@ TH_REG("prm", 7, "what the runtime supplies is refused, not invented", prm07)
 
 static void prm08(void)
 {
-    uint32_t n = slurp("tests/tri_vadd.hsaco", HS, (uint32_t)sizeof HS);
+    uint32_t n = slurp("tests/kernels/tri_vadd.hsaco", HS, (uint32_t)sizeof HS);
 
     CHNE(n, 0u);
     CHEQI(lt_load(&M, HS, n), LT_OK);
@@ -220,7 +220,7 @@ static void prm08(void)
     CHEQI(lt_sshp(&PR, &M, "vector_add", 0x160u), LT_EISA);
     CHEQI(lt_wat(0)->code, LT_W_BADISA);
 
-    n = slurp("tests/tri_vadd.cubin", HS, (uint32_t)sizeof HS);
+    n = slurp("tests/kernels/tri_vadd.cubin", HS, (uint32_t)sizeof HS);
     CHNE(n, 0u);
     CHEQI(lt_load(&M, HS, n), LT_OK);
     lt_wclr();
@@ -232,7 +232,7 @@ TH_REG("prm", 8, "each front end answers for its own container only", prm08)
 
 static void prm09(void)
 {
-    uint32_t n = slurp("tests/tri_vadd.hsaco", HS, (uint32_t)sizeof HS);
+    uint32_t n = slurp("tests/kernels/tri_vadd.hsaco", HS, (uint32_t)sizeof HS);
     int      k = at(HS, n, ".args", 0);
 
     CHNE(n, 0u);
@@ -256,7 +256,7 @@ TH_REG("prm", 9, "a note that does not parse is refused, not half read", prm09)
 
 static void prm10(void)
 {
-    uint32_t n = slurp("tests/tri_vadd.hsaco", HS, (uint32_t)sizeof HS);
+    uint32_t n = slurp("tests/kernels/tri_vadd.hsaco", HS, (uint32_t)sizeof HS);
     int      k = at(HS, n, "global_buffer", 0);
 
     CHNE(n, 0u);
@@ -315,7 +315,7 @@ static void prm12(void)
     float   *a, *b, *c;
 
     TH_NEEDHOST();
-    CHNE(lowgcn("tests/tri_vadd.hsaco", "vector_add"), 0);
+    CHNE(lowgcn("tests/kernels/tri_vadd.hsaco", "vector_add"), 0);
     CHEQI(lt_gprm(&PR, &M, "vector_add"), LT_OK);
 
     gap = lt_kgap(&PR, (uint32_t)sizeof SCRAT);

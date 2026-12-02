@@ -1,23 +1,16 @@
          MACRO
          LTZBITS
-.*  LTZBITS -- bbrev and bperm, planted once.
+.*  LTZBITS -- bbrev and bperm, planted once. Neither has an
+.*  instruction on this machine, so both are subroutines.
 .*
-.*  Neither has an instruction on this machine and both want a table
-.*  or a loop, so both are subroutines rather than a couple of dozen
-.*  instructions stamped out at every call site.
-.*
-.*  In    R2  the value. bperm wants the whole doubleword, its first
-.*            operand in the low word and its second in the high one,
-.*            which is the order spec/ir/ops.spec puts them in.
+.*  In    R2  the value. bperm wants the whole doubleword, first
+.*            operand low and second high, as spec/ir/ops.spec has it
 .*        R4  bperm only, the selector, one byte per output byte
 .*        R6  bbrev only, the type's width in bits
 .*  Out   R3  the answer
 .*  Link  R14
-.*  Clobbers R0-R7, R10 and R14. R8, R9 and R11-R15 are the
-.*  caller's and stay put, R15 included, so this runs under the
-.*  Linux linkage as well as under z/OS.
-.*
-.*  Planted at most once however many times it is written.
+.*  Clobbers R0-R7, R10 and R14. R15 stays put, so this runs under
+.*  the Linux linkage as well as under z/OS.
          GBLB  &LTZBIT1
          AIF   (&LTZBIT1).DONE
 &LTZBIT1 SETB  1
@@ -25,19 +18,11 @@
 *=====================================================================*
 *  LTBREV -- the type's bits, end for end.                            *
 *                                                                     *
-*  Two halves. LRVGR puts the bytes in the opposite order, and a      *
-*  translate through a 256 byte table puts each byte's own bits in    *
-*  the opposite order. Between them that is a sixty-four bit reverse. *
-*                                                                     *
-*  Then down to the type's width. Bit i of the input landed at 63-i,  *
-*  so shifting right by 64 less the width keeps exactly the bits the  *
-*  type owns and drops whatever the slot was carrying above them. No  *
-*  masking on the way in, for that reason.                            *
-*                                                                     *
-*  TR is a storage to storage operation, so the value goes out to     *
-*  the work area and comes back. Both operands are addressed off a    *
-*  register the routine loaded itself: nothing here leans on the      *
-*  caller's base register being in range.                             *
+*  LRVGR reverses the bytes and a 256 byte table reverses the bits    *
+*  in each one. Bit i lands at 63-i, so shifting right by 64 less     *
+*  the width keeps the type's own bits, and nothing is masked on      *
+*  the way in. TR is storage to storage, so the value goes out to     *
+*  the work area and back.                                            *
 *=====================================================================*
 LTBREV   DS    0H
          LARL  R10,LTZBWK
@@ -55,17 +40,13 @@ LTBREV   DS    0H
 *=====================================================================*
 *  LTBPRM -- four output bytes, each chosen by one selector byte.     *
 *                                                                     *
-*  0 to 7 name a byte of the doubleword, low end first. 8, 9, 10 and  *
-*  11 spread the top bit of bytes 1, 3, 5 and 7 across the whole      *
-*  output byte, which is how a narrow signed value gets widened. 12   *
-*  gives zero bits and anything above gives one bits.                 *
+*  0 to 7 name a byte of the doubleword, low end first. 8 to 11       *
+*  spread the top bit of bytes 1, 3, 5 and 7 across the output        *
+*  byte. 12 gives zero bits and anything above gives ones. The        *
+*  table is AMD's, see spec/ir/ops.spec.                              *
 *                                                                     *
-*  That table is AMD's and it is the IR's, because a selector arrives *
-*  in a register rather than in an encoding. See spec/ir/ops.spec.    *
-*                                                                     *
-*  R7 counts in bits rather than in bytes, so it serves as both the   *
-*  shift that picks a selector byte out and the shift that puts the   *
-*  answer byte back.                                                  *
+*  R7 counts in bits, so it is both the shift that picks a selector   *
+*  byte out and the shift that puts the answer byte back.             *
 *=====================================================================*
 LTBPRM   DS    0H
          LARL  R10,LTZBWK

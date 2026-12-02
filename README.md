@@ -11,9 +11,9 @@ There are prebuilt binaries on the [releases page](https://github.com/Zaneham/La
 You need a C compiler (most will do please check below), NASM and make. You don't need a GPU, and you only need OCaml if you change something under `spec/`, because the generated tables are checked in.
 
     make
-    ./ltrun --host cpu tests/tri_vadd.hsaco
-    ./ltrun --host cpu tests/tri_vadd.cubin
-    ./ltrun --host cpu tests/tri_vadd.ptx
+    ./ltrun --host cpu tests/kernels/tri_vadd.hsaco
+    ./ltrun --host cpu tests/kernels/tri_vadd.cubin
+    ./ltrun --host cpu tests/kernels/tri_vadd.ptx
 
 That's one kernel compiled three ways for two vendors. Each run translates it for the machine you're on, runs it, and prints a digest at the end, and all three digests match.
 
@@ -24,7 +24,7 @@ To see what Latimer can use on your machine, run the doctor:
 To run a whole program that expects a card:
 
     make latimer ltdemo
-    ./latimer ./ltdemo tests/tri_vadd.cubin
+    ./latimer ./ltdemo tests/kernels/tri_vadd.cubin
 
 `ltdemo` is a small CUDA program that adds two vectors. `latimer` starts it with Latimer's shim in place of the vendor's library, so the kernel gets translated and run here, and afterwards it tells you which library the program really loaded and anything it refused. Swap `./ltdemo` for your own program and its arguments.
 

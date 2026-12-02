@@ -113,7 +113,7 @@ POBJ := $(patsubst %,obj/pic/%.o,$(basename $(CSRC)))
 .PHONY: optchk benchmark xstat ltmm herd all clean gen regen test gst assay layers sources cites rules litmus fuzz spvdif shim hsashim crtshim cblshim passing rocr rocrun lobj mkcub scan gcover amdrt nvdump agree xdump ltz zrun zexec zbits zwave hwrun sdump nvpack ltrace ltdbg ltrt ltx ltapi nvx nvo corpus gcorpus pcover pcorpus tcover mlrun nvload nvfire nvsift blas ltblas latimer ltdemo ltvmm vmprobe ltcrt crtprb fatprb fatx ltas sprobe gas tscover tcorpus ltrun check doctor run help quick
 all: $(OBJ) ltrun$(EXE)
 	@echo
-	@echo "  ./ltrun tests/tri_vadd.hsaco    translate a kernel and run it here"
+	@echo "  ./ltrun tests/kernels/tri_vadd.hsaco    translate a kernel and run it here"
 	@echo "  make test                       every test, each in its own process"
 	@echo "  make help                       every target, grouped by what it is for"
 	@echo
@@ -475,7 +475,7 @@ obj/rocr$(EXE): tools/rocr.c
 	$(CC) -std=c99 -O2 -Wall -Wextra -I$(ROCMDIR)/include/hsa -I$(ROCMDIR)/include -o $@ $< -L$(ROCMDIR)/lib -Wl,-rpath,$(ROCMDIR)/lib -lhsa-runtime64
 
 rocrun: $(PASSING) obj/rocr$(EXE)
-	LD_PRELOAD=./$(PASSING) LT_LAENE=gfx1100:host LT_TRACE=1 ./obj/rocr$(EXE) tests/tri_vadd.hsaco
+	LD_PRELOAD=./$(PASSING) LT_LAENE=gfx1100:host LT_TRACE=1 ./obj/rocr$(EXE) tests/kernels/tri_vadd.hsaco
 
 obj/%.o: %.asm
 	@mkdir -p $(dir $@)

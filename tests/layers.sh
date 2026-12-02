@@ -282,7 +282,7 @@ if [ -n "$art" ]; then
 fi
 
 echo "[layers] the library names no corpus or test case"
-names=$({ ls obj/corpus tests tests/fixtures 2>/dev/null; } \
+names=$({ ls obj/corpus tests tests/kernels 2>/dev/null; } \
         | sed 's/\.[^.]*$//' | awk 'length($0) >= 4' | sort -u)
 if [ -n "$names" ]; then
     pat=$(printf '%s\n' "$names" | sed 's/[].[^$\*+?(){}|/-]/\&/g' \

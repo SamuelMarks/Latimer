@@ -21,7 +21,7 @@ make -j4 latimer ltdemo ltrace ltdbg ltas scan crtshim cblshim hsashim
 VER=$(./latimer$X --help | awk 'NR == 1 { print $2 }')
 DIR="latimer-$VER-$NAME"
 OUT=$(mktemp -d 2>/dev/null || echo "${TMPDIR:-/tmp}/lt_pkg.$$")
-mkdir -p "$OUT/$DIR/tests"
+mkdir -p "$OUT/$DIR/tests/kernels"
 
 for t in latimer ltrun ltdemo ltrace ltdbg ltas scan; do
     cp "$t$X" "$OUT/$DIR/"
@@ -32,7 +32,8 @@ else
     cp libcuda.so.1 libcudart.so.12 libcublas.so.12 libhsa-runtime64.so \
        libpassing.so "$OUT/$DIR/"
 fi
-cp tests/tri_vadd.hsaco tests/tri_vadd.cubin tests/tri_vadd.ptx "$OUT/$DIR/tests/"
+cp tests/kernels/tri_vadd.hsaco tests/kernels/tri_vadd.cubin \
+   tests/kernels/tri_vadd.ptx "$OUT/$DIR/tests/kernels/"
 cp LICENSE README.md "$OUT/$DIR/"
 
 # ---- Nothing a stranger has not got ----
@@ -53,14 +54,14 @@ fi
 (
     cd "$OUT/$DIR"
     unset LATIMER_ROOT
-    a=$(./ltrun$X --host cpu tests/tri_vadd.cubin | tail -1)
-    b=$(./ltrun$X --host cpu tests/tri_vadd.hsaco | tail -1)
-    c=$(./ltrun$X --host cpu tests/tri_vadd.ptx   | tail -1)
+    a=$(./ltrun$X --host cpu tests/kernels/tri_vadd.cubin | tail -1)
+    b=$(./ltrun$X --host cpu tests/kernels/tri_vadd.hsaco | tail -1)
+    c=$(./ltrun$X --host cpu tests/kernels/tri_vadd.ptx   | tail -1)
     echo "package: cubin $a"
     echo "package: hsaco $b"
     echo "package: ptx   $c"
     [ "$a" = "$b" ] && [ "$b" = "$c" ] || { echo "package: the three digests differ"; exit 1; }
-    LT_HOST=cpu ./latimer$X ./ltdemo$X tests/tri_vadd.cubin 2>&1 | tee run.log
+    LT_HOST=cpu ./latimer$X ./ltdemo$X tests/kernels/tri_vadd.cubin 2>&1 | tee run.log
     grep -q "installed in" run.log || { echo "package: the launcher did not run as installed"; exit 1; }
     grep -q "all agree" run.log    || { echo "package: the demo did not agree"; exit 1; }
     rm -f run.log

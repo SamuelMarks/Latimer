@@ -1,6 +1,6 @@
 # One kernel, vector_add, in three guest binaries, against every host back
 # end. tests/tgst.c builds the fifteen cells and gst12 fails when one of
-# them changes state. The guests are tests/tri_vadd.cubin, tri_vadd.ptx
+# them changes state. The guests are tests/kernels/tri_vadd.cubin, tri_vadd.ptx
 # and tri_vadd.hsaco, which are the same source compiled three ways, so a
 # cell that runs must reach the same sixteen answers as every other one.
 #

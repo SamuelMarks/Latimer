@@ -44,7 +44,7 @@ static int owns(uint32_t i, const void *p, uint64_t n)
 
 static int fixture(void)
 {
-    FILE *f = fopen("tests/fixtures/tri_vadd.hsaco", "rb");
+    FILE *f = fopen("tests/kernels/tri_vadd.hsaco", "rb");
 
     if (f == NULL) return 0;
     HSACON = fread(HSACO, 1u, sizeof HSACO, f);
@@ -478,7 +478,7 @@ static void hsa06(void)
 
     TH_NEEDHOST();
     CHECK(bootn(1u));
-    if (!fixture()) SKIP("no tests/fixtures/tri_vadd.hsaco");
+    if (!fixture()) SKIP("no tests/kernels/tri_vadd.hsaco");
     CHECK(kernel(&exe, &sym));
     CHEQI(hsa_executable_symbol_get_info(sym, HSA_EXECUTABLE_SYMBOL_INFO_KERNEL_OBJECT, &kobj), HSA_STATUS_SUCCESS);
     CHNE(kobj, 0u);
@@ -524,7 +524,7 @@ static void hsa11(void)
 
     TH_NEEDHOST();
     CHECK(bootn(1u));
-    if (!fixture()) SKIP("no tests/fixtures/tri_vadd.hsaco");
+    if (!fixture()) SKIP("no tests/kernels/tri_vadd.hsaco");
     CHECK(kernel(&exe, &sym));
     CHEQI(hsa_executable_symbol_get_info(sym, HSA_EXECUTABLE_SYMBOL_INFO_KERNEL_OBJECT, &kobj), HSA_STATUS_SUCCESS);
     CHEQI(hsa_queue_create(AG, 16u, HSA_QUEUE_TYPE_SINGLE, qcb, NULL, UINT32_MAX, UINT32_MAX, &q), HSA_STATUS_SUCCESS);
@@ -833,7 +833,7 @@ static void hsa15(void)
 
     TH_NEEDHOST();
     CHECK(bootn(2u));
-    if (!fixture()) SKIP("no tests/fixtures/tri_vadd.hsaco");
+    if (!fixture()) SKIP("no tests/kernels/tri_vadd.hsaco");
     CHECK(kernon(AGS[1], &exe, &sym));
     CHEQI(hsa_executable_symbol_get_info(sym, HSA_EXECUTABLE_SYMBOL_INFO_KERNEL_OBJECT, &kobj), HSA_STATUS_SUCCESS);
     CHECK(owns(1u, (void *)(uintptr_t)kobj, 64u));
@@ -879,7 +879,7 @@ static void hsa16(void)
     lt_laene_reset();
     CHEQI(lt_laene_add(TH_GPU0, (uint32_t)LT_G_GFX942, LT_LAENE_HOST, &d), LT_OK);
     CHECK(wire());
-    if (!fixture()) SKIP("no tests/fixtures/tri_vadd.hsaco");
+    if (!fixture()) SKIP("no tests/kernels/tri_vadd.hsaco");
 
     CHEQI(hsa_code_object_reader_create_from_memory(HSACO, HSACON, &rdr), HSA_STATUS_SUCCESS);
     CHEQI(hsa_executable_create_alt(HSA_PROFILE_FULL, 0u, NULL, &exe), HSA_STATUS_SUCCESS);
@@ -939,7 +939,7 @@ static void hsa18(void)
 
     TH_NEEDHOST();
     CHECK(bootn(1u));
-    if (!fixture()) SKIP("no tests/fixtures/tri_vadd.hsaco");
+    if (!fixture()) SKIP("no tests/kernels/tri_vadd.hsaco");
     CHECK(kernel(&exe, &sym));
     CHEQI(hsa_executable_symbol_get_info(sym, HSA_EXECUTABLE_SYMBOL_INFO_KERNEL_OBJECT, &kobj), HSA_STATUS_SUCCESS);
     CHECK(lend(AG, kobj, &w));

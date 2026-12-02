@@ -1,45 +1,27 @@
-; ======================================================================
-;  lt_abi.inc  --  one source, two calling conventions.
+; lt_abi.inc -- one source, two calling conventions. Every .asm file
+; includes it, and nothing below here cares which one it woke up on.
 ;
-;  Included by every .asm file. Nothing below this header knows or cares
-;  whether it woke up on Windows or on System V, which is the entire
-;  point of the file.
-; ======================================================================
+;  The two ABIs disagree about four things.
 ;
-;  Two ABIs, four disagreements. That is the whole surface, which is a
-;  smaller number than it feels like at three in the morning.
-;
-;    1. Which registers hold the arguments.
+;    1. Argument registers.
 ;         Win64  rcx  rdx  r8   r9              four, then the stack
 ;         SysV   rdi  rsi  rdx  rcx  r8  r9     six
-;       Both conventions use rdx and rcx and neither agrees on where.
-;       An argument that is first on Windows is fourth on Linux. Use the
-;       LT_ARGn names below and never the hardware ones.
+;       Use the LT_ARGn names and never the hardware ones.
 ;
-;    2. Shadow space. Win64 makes the CALLER reserve 32 bytes above the
-;       return address so the callee has somewhere to spill its first
-;       four arguments. The callee need not want them. It gets them.
-;       SysV declined to invent this and hands you a 128-byte red zone
-;       below rsp instead, which signal handlers promise not to tread on.
+;    2. Win64 has 32 bytes of shadow space above the return address.
+;       SysV has a 128-byte red zone below rsp instead.
 ;
 ;    3. Callee-saved integer registers.
 ;         both   rbx rbp r12 r13 r14 r15
-;         Win64  ALSO rsi and rdi
-;       Which is to say the two registers SysV passes your first two
-;       arguments in are the two Windows wants handed back unharmed.
+;         Win64  also rsi and rdi
 ;
-;    4. Callee-saved vector registers. This is the one that actually
-;       costs us.
-;         SysV   none. Every xmm/ymm/zmm is scratch, take what you like.
-;         Win64  xmm6-xmm15 must come back intact, low 128 bits only.
-;       A vector-heavy runtime that ignores this corrupts its caller on
-;       Windows and passes every test on Linux. It does not fail where
-;       anyone is looking. Use LT_VPROLOGUE.
+;    4. Callee-saved vector registers.
+;         SysV   none
+;         Win64  xmm6-xmm15, low 128 bits only
+;       Ignore this and you corrupt your caller on Windows and pass every
+;       test on Linux. Use LT_VPROLOGUE.
 ;
-;  There is deliberately no macro for "call a C function". Cross that
-;  boundary in C, where a compiler that already knows all four of these
-;  rules can get them right on your behalf.
-; ======================================================================
+;  There's no macro for calling a C function. Cross that boundary in C.
 
 %ifndef LT_ABI_INC
 %define LT_ABI_INC
@@ -48,10 +30,9 @@
                                 ; platforms want it, and absolute addressing
                                 ; breaks position-independent linking.
 
-; ---- Which world are we in --------------------------------------------
-; NASM has no built-in that answers this, and could not: emitting win64
-; objects does not oblige anyone to use the Win64 convention. So the
-; Makefile says -DLT_WIN64 on the Windows path, and silence means SysV.
+; ---- Which world are we in ----
+; NASM can't say, so the Makefile passes -DLT_WIN64 on Windows and silence
+; means SysV.
 
 %ifdef LT_WIN64
   %define LT_ARG0 rcx
@@ -65,11 +46,7 @@
   %define LT_ARG3 rcx
 %endif
 
-; ---- Function entry ----------------------------------------------------
-; No underscore prefix on either platform, unlike win32, so the name you
-; write is the name the linker sees. The only difference is the ELF
-; symbol type: SysV wants it, and win64 treats it as an error rather than
-; ignoring it politely, so it goes out only where it exists.
+; ---- Function entry ----
 
 %macro LT_FUNC 1
   %ifdef LT_WIN64
@@ -80,17 +57,13 @@
   %1:
 %endmacro
 
-; ---- Preserving callee-saved vector state ------------------------------
-; LT_VPROLOGUE n  spills xmm6 .. xmm(5+n) on Win64 and vanishes on SysV.
-; LT_VEPILOGUE n  must be handed the same n. Nothing checks that for you,
-; and mismatching the two returns to your caller with rsp somewhere it
-; did not leave it.
+; ---- Preserving callee-saved vector state ----
+; LT_VPROLOGUE n spills xmm6 .. xmm(5+n) on Win64 and vanishes on SysV.
+; LT_VEPILOGUE n must be handed the same n, and nothing checks that.
 ;
-; Only the low 128 bits are callee-saved on Win64, even when the register
-; involved is a zmm. So the xmm view with movaps is both correct and
-; cheaper than vmovdqa64, and the upper 384 bits are nobody's business.
-;
-; rsp stays 16-aligned because every spill is a whole 16 bytes.
+; Nothing uses these yet, and they aren't right as written. At entry rsp is
+; 8 off a 16-byte boundary and the movaps wants it aligned, so sort that out
+; before the first caller.
 
 %macro LT_VPROLOGUE 1
   %ifdef LT_WIN64
@@ -122,11 +95,9 @@
   %endif
 %endmacro
 
-; ---- Non-executable stack ---------------------------------------------
-; ELF only, and easy to forget because forgetting it is silent. Leave it
-; out and the linker marks the whole image as requiring an executable
-; stack on the grounds that one object file failed to say otherwise.
-; A hardening regression handed over by omission.
+; ---- Non-executable stack ----
+; ELF only. Leave it out and the linker marks the whole image as needing an
+; executable stack, and it doesn't tell you.
 
 %macro LT_ENDFILE 0
   %ifndef LT_WIN64

@@ -317,7 +317,7 @@ int main(int argc, char **argv)
                 "glue does, and adds two vectors through the CUDA runtime\n"
                 "API. The runtime is loaded by bare name.\n"
                 "\n"
-                "  ltcrt tests/tri_vadd.ptx\n");
+                "  ltcrt tests/kernels/tri_vadd.ptx\n");
         return 2;
     }
     knm = (argc > 2) ? argv[2] : "vector_add";

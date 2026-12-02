@@ -1,28 +1,15 @@
 *
 *  ltzbits.mlc  --  bbrev and bperm against answers worked out by
-*  hand, run under z390 so a mainframe is not required to find out
-*  whether LTZBITS is right.
+*  hand, run under z390.
 *
-*  Neither operation has an instruction on this machine, so both are
-*  built out of pieces that could each be right on their own and wrong
-*  together: a byte reversal and a table for one, a four way decision
-*  in a loop for the other. That is exactly the shape that wants a
-*  test with numbers in it rather than a reading.
+*  The bbrev cases cover the three widths that behave differently. A
+*  byte reversal alone would pass sixty-four bits and fail thirty-two.
+*  The bperm cases cover all four arms of the selector, with answers
+*  from spec/ir/ops.spec's table, which is AMD's.
 *
-*  The bbrev cases cover all three widths that behave differently. A
-*  byte reversal alone would pass the sixty-four bit case and fail the
-*  thirty-two bit one, and a table alone would fail both.
-*
-*  The bperm cases cover all four arms of the selector: a plain byte,
-*  a sign spread whose bit is set, a sign spread whose bit is clear,
-*  and the two constants. The answers come from spec/ir/ops.spec's
-*  table, which is AMD's.
-*
-*  The macros come out of asm/z/mac, which is ours. Nothing here
-*  reaches into z390's library, so this also assembles under HLASM.
-*
-*  z390's bash drivers are broken on Windows, bash/asmlg hands Java a
-*  POSIX path for sysmac. Use bat/ASMLG.BAT with sysmac(+asm/z/mac).
+*  The macros are ours, in asm/z/mac, so this assembles under HLASM
+*  too. On Windows use bat/ASMLG.BAT with sysmac(+asm/z/mac), because
+*  z390's bash drivers hand Java a POSIX path.
 *
 *  (c) 2026 Zane Hambly.
 *

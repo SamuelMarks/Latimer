@@ -278,9 +278,9 @@ int main(int argc, char **argv)
                 "Adds two vectors through the CUDA driver API, loading the\n"
                 "driver by bare name so whichever library the loader finds\n"
                 "is the one that answers. The kernel defaults to vector_add,\n"
-                "which is what tests/tri_vadd.cubin holds.\n"
+                "which is what tests/kernels/tri_vadd.cubin holds.\n"
                 "\n"
-                "  ltdemo tests/tri_vadd.cubin\n");
+                "  ltdemo tests/kernels/tri_vadd.cubin\n");
         return 2;
     }
     if (n == 0u || n > DM_MAX_N) n = 64u;

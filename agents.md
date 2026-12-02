@@ -240,7 +240,7 @@ is lovely once you know them and a cipher until then. So here's the key.
     ./ltrun --host cpu kernel.hsaco       force a host, or LT_HOST=cpu|nv|amd
     ./ltrun --check                       the doctor, what this machine can use
     make latimer ltdemo
-    ./latimer ./ltdemo tests/tri_vadd.cubin   a whole program, no card needed
+    ./latimer ./ltdemo tests/kernels/tri_vadd.cubin   a whole program, no card needed
     make check                            detect the machine, one kernel per host
     make quick                            the README's commands, actually run
 

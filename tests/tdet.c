@@ -110,7 +110,7 @@ static void drive(lt_res_t *r, uint64_t *h)
 
 static void det01(void)
 {
-    CHNE(slurp("tests/tri_vadd.hsaco"), 0u);
+    CHNE(slurp("tests/kernels/tri_vadd.hsaco"), 0u);
     CHEQI(build(), LT_OK);
     lt_xini(&X1);
     CHEQI(lt_xemit(&X1, &B), LT_OK);
@@ -129,7 +129,7 @@ static void det02(void)
     lt_res_t r1[DT_NBE], r2[DT_NBE];
     uint64_t h1[DT_NBE], h2[DT_NBE];
 
-    CHNE(slurp("tests/tri_vadd.hsaco"), 0u);
+    CHNE(slurp("tests/kernels/tri_vadd.hsaco"), 0u);
     CHEQI(build(), LT_OK);
     drive(r1, h1);
     CHEQI(build(), LT_OK);

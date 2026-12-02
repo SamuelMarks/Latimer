@@ -908,7 +908,7 @@ static uint32_t rd16f(const uint8_t *p)
 static uint64_t loadko(void)
 {
     const lt_sym_t *s;
-    uint32_t n = rdb("tests/tri_vadd.hsaco", KOF, (uint32_t)sizeof KOF);
+    uint32_t n = rdb("tests/kernels/tri_vadd.hsaco", KOF, (uint32_t)sizeof KOF);
     uint64_t pho;
     uint32_t phn, phe;
 
@@ -948,7 +948,7 @@ static void reg12(void)
     CHECK(lt_dvvmc(dv(), 8u)->on);
     CHEQI(lt_dvnq(dv()), 1);
     kd = loadko();
-    if (kd == 0u) SKIP("no tests/tri_vadd.hsaco");
+    if (kd == 0u) SKIP("no tests/kernels/tri_vadd.hsaco");
     ka = (uint64_t *)(void *)(SYS + TR_KARG * PG);
     for (uint32_t k = 0u; k < TK_N; k++) { TA[k] = (float)k; TB[k] = (float)(3u * k); TC[k] = -1.0f; }
     ka[0] = (uint64_t)(uintptr_t)TA; ka[1] = (uint64_t)(uintptr_t)TB;

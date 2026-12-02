@@ -172,7 +172,7 @@ static uint32_t rdbin(const char *path, void *dst, uint32_t max)
 
 static lt_res_t lowsass(lt_blk_t *b)
 {
-    uint32_t n = rdbin("tests/tri_vadd.cubin", IMG, sizeof IMG);
+    uint32_t n = rdbin("tests/kernels/tri_vadd.cubin", IMG, sizeof IMG);
 
     if (n == 0u) return LT_ETRUNC;
     if (lt_load(&M, IMG, n) != LT_OK) return LT_EBAD;
@@ -188,7 +188,7 @@ static lt_res_t lowptx(lt_blk_t *b)
 {
     lt_plex_t lx;
     lt_pel_t  e;
-    uint32_t  n = rdbin("tests/tri_vadd.ptx", TXT, sizeof TXT - 1u);
+    uint32_t  n = rdbin("tests/kernels/tri_vadd.ptx", TXT, sizeof TXT - 1u);
 
     if (n == 0u) return LT_ETRUNC;
     TXT[n] = '\0';
@@ -212,7 +212,7 @@ static lt_res_t lowptx(lt_blk_t *b)
 static lt_res_t lowgcn(lt_blk_t *b)
 {
     lt_gkd_t kd;
-    uint32_t n = rdbin("tests/tri_vadd.hsaco", IMG, sizeof IMG);
+    uint32_t n = rdbin("tests/kernels/tri_vadd.hsaco", IMG, sizeof IMG);
 
     if (n == 0u) return LT_ETRUNC;
     if (lt_load(&M, IMG, n) != LT_OK) return LT_EBAD;
@@ -812,7 +812,7 @@ static int magreed(void)
 
 static lt_res_t mlower(lt_blk_t *b)
 {
-    uint32_t n = rdbin("tests/tile_sgemm_942.hsaco", IMG, sizeof IMG);
+    uint32_t n = rdbin("tests/kernels/tile_sgemm_942.hsaco", IMG, sizeof IMG);
 
     if (n == 0u) return LT_ETRUNC;
     if (lt_load(&M, IMG, n) != LT_OK) return LT_EBAD;
@@ -986,7 +986,7 @@ static lt_res_t plower(lt_blk_t *b)
 {
     lt_plex_t lx;
     lt_pel_t  e;
-    uint32_t  n = rdbin("tests/tri_sgemm.ptx", TXT, sizeof TXT - 1u);
+    uint32_t  n = rdbin("tests/kernels/tri_sgemm.ptx", TXT, sizeof TXT - 1u);
 
     if (n == 0u) return LT_ETRUNC;
     TXT[n] = '\0';
@@ -1081,7 +1081,7 @@ TH_REG("gst", 17, "the sgemm block blas12 emits runs on this card", gst17)
 
 static lt_res_t rlower(lt_blk_t *b)
 {
-    uint32_t n = rdbin("tests/tile_sgemm_1100.hsaco", IMG, sizeof IMG);
+    uint32_t n = rdbin("tests/kernels/tile_sgemm_1100.hsaco", IMG, sizeof IMG);
 
     if (n == 0u) return LT_ETRUNC;
     if (lt_load(&M, IMG, n) != LT_OK) return LT_EBAD;
@@ -1171,7 +1171,7 @@ TH_REG("gst", 21, "x86 and the card agree bit for bit on the RDNA3 sgemm", gst21
 
 static lt_res_t qlower(lt_blk_t *b)
 {
-    uint32_t n = rdbin("tests/tile_sgemm_1200.hsaco", IMG, sizeof IMG);
+    uint32_t n = rdbin("tests/kernels/tile_sgemm_1200.hsaco", IMG, sizeof IMG);
 
     if (n == 0u) return LT_ETRUNC;
     if (lt_load(&M, IMG, n) != LT_OK) return LT_EBAD;
@@ -1500,7 +1500,7 @@ static void wseed(uint32_t big)
 static lt_res_t loww64(lt_blk_t *b)
 {
     lt_gkd_t kd;
-    uint32_t n = rdbin("tests/w64_lane.hsaco", IMG, sizeof IMG);
+    uint32_t n = rdbin("tests/kernels/w64_lane.hsaco", IMG, sizeof IMG);
 
     if (n == 0u) return LT_ETRUNC;
     if (lt_load(&M, IMG, n) != LT_OK) return LT_EBAD;
@@ -1662,7 +1662,7 @@ static lt_res_t ctlower(lt_blk_t *b)
 {
     lt_plex_t lx;
     lt_pel_t  e;
-    uint32_t  n = rdbin("tests/ggml_ct1d.ptx", TXT, sizeof TXT - 1u);
+    uint32_t  n = rdbin("tests/kernels/ggml_ct1d.ptx", TXT, sizeof TXT - 1u);
 
     if (n == 0u) return LT_ETRUNC;
     TXT[n] = '\0';
@@ -1891,7 +1891,7 @@ static uint32_t fmjudge(uint32_t m, uint32_t cb)
 static lt_res_t fmlower(lt_blk_t *b, const char *nm)
 {
     lt_gkd_t kd;
-    uint32_t n = rdbin("tests/mfma_942.hsaco", IMG, sizeof IMG);
+    uint32_t n = rdbin("tests/kernels/mfma_942.hsaco", IMG, sizeof IMG);
 
     if (n == 0u) return LT_ETRUNC;
     if (lt_load(&M, IMG, n) != LT_OK) return LT_EBAD;
@@ -2067,7 +2067,7 @@ static uint32_t fijudge(void)
 static lt_res_t filower(lt_blk_t *b)
 {
     lt_gkd_t kd;
-    uint32_t n = rdbin("tests/mfma_90a.hsaco", IMG, sizeof IMG);
+    uint32_t n = rdbin("tests/kernels/mfma_90a.hsaco", IMG, sizeof IMG);
 
     if (n == 0u) return LT_ETRUNC;
     if (lt_load(&M, IMG, n) != LT_OK) return LT_EBAD;
@@ -2457,13 +2457,13 @@ TH_REG("gst", 45, "inputs that round, so the summation order has to match", gst4
 
 static void gst46(void)
 {
-    dpruns("tests/dpp_942.hsaco", "dpp_mix", LT_G_GFX942, DP_N, 0);
+    dpruns("tests/kernels/dpp_942.hsaco", "dpp_mix", LT_G_GFX942, DP_N, 0);
 }
 TH_REG("gst", 46, "every gfx9 DPP control and both SDWA sides answer on x86", gst46)
 
 static void gst47(void)
 {
-    dpruns("tests/dpp_1100.hsaco", "dpp_rdna", LT_G_GFX1100, DP_R, 1);
+    dpruns("tests/kernels/dpp_1100.hsaco", "dpp_rdna", LT_G_GFX1100, DP_R, 1);
 }
 TH_REG("gst", 47, "row_share, row_xmask and DPP8 answer on x86 at gfx1100", gst47)
 
@@ -2471,7 +2471,7 @@ static void gst48(void)
 {
     uint32_t len = 0u;
 
-    CHEQI(dplow(&B, "tests/dpp_942.hsaco", "dpp_mix", LT_G_GFX942), LT_OK);
+    CHEQI(dplow(&B, "tests/kernels/dpp_942.hsaco", "dpp_mix", LT_G_GFX942), LT_OK);
     CHEQ(dpcount(&B), 14u);
     lt_wclr(); CHEQI(emamd1(&B, LT_G_GFX942), LT_OK);
     CHEQ(lt_wn(), 0u);

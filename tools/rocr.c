@@ -118,7 +118,7 @@ static int dispatch(hsa_queue_t *q, uint64_t ko, void *karg, hsa_signal_t sig)
 
 int main(int argc, char **argv)
 {
-    const char *path = argc > 1 ? argv[1] : "tests/tri_vadd.hsaco";
+    const char *path = argc > 1 ? argv[1] : "tests/kernels/tri_vadd.hsaco";
     hsa_status_t st;
     hsa_queue_t *q = NULL;
     hsa_code_object_reader_t rd;

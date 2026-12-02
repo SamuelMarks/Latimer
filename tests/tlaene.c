@@ -25,7 +25,7 @@
 #define LA_HALF (LA_TILE / 2u)
 #define LA_LANE (LA_T * LA_T)
 #define LA_KRN  "tsgemm"
-#define LA_IMG  "tests/tile_sgemm_942.hsaco"
+#define LA_IMG  "tests/kernels/tile_sgemm_942.hsaco"
 
 #define LA_GPU0 0x1E1Eu
 #define LA_GPU1 0x1E1Fu

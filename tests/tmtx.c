@@ -896,7 +896,7 @@ static uint32_t rdbin(const char *path, uint8_t *dst, uint32_t max)
 static lt_res_t lowg(lt_blk_t *b)
 {
     lt_gkd_t kd;
-    uint32_t n = rdbin("tests/mtx_vadd.hsaco", HSA, sizeof HSA);
+    uint32_t n = rdbin("tests/kernels/mtx_vadd.hsaco", HSA, sizeof HSA);
 
     if (n == 0u) return LT_ETRUNC;
     if (lt_load(&GM, HSA, n) != LT_OK) return LT_EBAD;
@@ -913,7 +913,7 @@ static lt_res_t lowp(lt_blk_t *b)
 {
     lt_plex_t lx;
     lt_pel_t  e;
-    uint32_t  n = slurp("tests/mtx_vadd.ptx", PTX, sizeof PTX);
+    uint32_t  n = slurp("tests/kernels/mtx_vadd.ptx", PTX, sizeof PTX);
 
     if (n == 0u) return LT_ETRUNC;
     if (lt_pmod(&PM, PTX, n) != LT_OK) return LT_EBAD;

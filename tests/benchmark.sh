@@ -83,7 +83,7 @@ if [ -n "$GPU" ]; then
         > obj/bgpu.lst
     [ -s obj/bgpu.lst ] || { echo "benchmark: no kernel to emit"; exit 1; }
     : > obj/bgpux.lst
-    for f in tests/tri_vadd.cubin obj/corpus/vector_add.cubin \
+    for f in tests/kernels/tri_vadd.cubin obj/corpus/vector_add.cubin \
              obj/corpus/test_loop.cubin obj/corpus/test_lds.cubin \
              obj/corpus/test_shared2d.cubin obj/corpus/test_coop_groups.cubin \
              obj/corpus/test_dce.cubin obj/corpus/test_sched.cubin \

@@ -278,7 +278,7 @@ static void vk05(void)
     uint32_t        n;
 
     if (lt_vkini(&V) != LT_OK) SKIP("no Vulkan device with device addresses");
-    n = slurp("tests/tri_vadd.hsaco");
+    n = slurp("tests/kernels/tri_vadd.hsaco");
     CHNE(n, 0u);
     CHEQI(lt_load(&M, IMG, n), LT_OK);
     CHEQ(lt_gtgt(M.eflags), LT_G_GFX1100);

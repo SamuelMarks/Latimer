@@ -343,7 +343,7 @@ static void obs12(void)
     void *m = NULL, *f = NULL;
 
     TH_NEEDHOST();
-    if (slurp("tests/dev_two.cubin") == 0u) SKIP("no dev_two.cubin here");
+    if (slurp("tests/kernels/dev_two.cubin") == 0u) SKIP("no dev_two.cubin here");
 
     CHEQI(cuInit(0u), CUDA_SUCCESS);
     lt_oclr();

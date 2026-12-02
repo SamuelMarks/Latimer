@@ -130,7 +130,7 @@ TH_REG("cub", 6, "a kernel that is not there refuses", cub06)
 
 static void cub07(void)
 {
-    uint32_t n = slurp("tests/tri_vadd.hsaco", HS, (uint32_t)sizeof HS);
+    uint32_t n = slurp("tests/kernels/tri_vadd.hsaco", HS, (uint32_t)sizeof HS);
 
     CHNE(n, 0u);
     CHEQI(lt_load(&M, HS, n), LT_OK);
@@ -156,7 +156,7 @@ TH_REG("cub", 8, "a kernel with no parameters has an empty block", cub08)
 
 static void cub09(void)
 {
-    uint32_t n = slurp("tests/tri_vadd.cubin", HS, (uint32_t)sizeof HS);
+    uint32_t n = slurp("tests/kernels/tri_vadd.cubin", HS, (uint32_t)sizeof HS);
 
     CHNE(n, 0u);
     CHEQI(lt_load(&M, HS, n), LT_OK);
@@ -239,7 +239,7 @@ TH_REG("cub", 12, "a device function shares a kernel's shape and is not enumerat
 
 static void cub13(void)
 {
-    uint32_t  n = slurp("tests/tri_vadd.cubin", HS, (uint32_t)sizeof HS);
+    uint32_t  n = slurp("tests/kernels/tri_vadd.cubin", HS, (uint32_t)sizeof HS);
     lt_stgt_t t = LT_S_UNK;
 
     if (n == 0u) SKIP("no tri_vadd.cubin here");
@@ -263,7 +263,7 @@ TH_REG("cub", 13, "the SM is read out of e_flags, and an unmeasured one refuses 
 
 static void cub14(void)
 {
-    uint32_t  n = slurp("tests/tri_vadd.cubin", HS, (uint32_t)sizeof HS);
+    uint32_t  n = slurp("tests/kernels/tri_vadd.cubin", HS, (uint32_t)sizeof HS);
     lt_stgt_t t = LT_S_UNK;
 
     if (n == 0u) SKIP("no tri_vadd.cubin here");

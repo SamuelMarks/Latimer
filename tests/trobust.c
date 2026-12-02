@@ -155,7 +155,7 @@ static uint64_t rd64(const uint8_t *p)
 
 static int cload(void)
 {
-    FILE  *f = fopen("tests/tri_vadd.cubin", "rb");
+    FILE  *f = fopen("tests/kernels/tri_vadd.cubin", "rb");
     size_t n;
 
     if (f == NULL) return 0;
