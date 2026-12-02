@@ -66,7 +66,10 @@ Linux only, and the second and third need ROCm.
 
     make passing    build libpassing.so
     make rocr       build a small HSA program against the real ROCm runtime
-    make rocrun     run that program on Palare, with a trace
+    make rocrun     run that program on Palare as a gfx942, with a trace
+
+It ends on sixteen sums, all of them right. A gfx1100 doesn't get that far yet,
+because its aperture calls refuse. See Not decided yet, below.
 
 ## Where it lives
 

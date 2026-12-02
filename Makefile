@@ -475,7 +475,7 @@ obj/rocr$(EXE): tools/rocr.c
 	$(CC) -std=c99 -O2 -Wall -Wextra -I$(ROCMDIR)/include/hsa -I$(ROCMDIR)/include -o $@ $< -L$(ROCMDIR)/lib -Wl,-rpath,$(ROCMDIR)/lib -lhsa-runtime64
 
 rocrun: $(PASSING) obj/rocr$(EXE)
-	LD_PRELOAD=./$(PASSING) LT_LAENE=gfx1100:host LT_TRACE=1 ./obj/rocr$(EXE) tests/kernels/tri_vadd.hsaco
+	LD_PRELOAD=./$(PASSING) LT_LAENE=gfx942:host LT_TRACE=1 ./obj/rocr$(EXE) tests/kernels/tri_vadd_942.hsaco
 
 obj/%.o: %.asm
 	@mkdir -p $(dir $@)
