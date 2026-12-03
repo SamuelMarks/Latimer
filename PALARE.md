@@ -74,13 +74,13 @@ because its aperture calls refuse. See Not decided yet, below.
 ## Where it lives
 
 ```
-dev/ioc    the ioctl surface                   names dev/core, nothing else
-dev/reg    registers, doorbells, the CP        names dev/core, nothing else
-dev/pci    config space, BARs, interrupts      names dev/core, nothing else
-dev/core   what the device is                  names nothing in dev
+src/dev/ioc   the ioctl surface                   names src/dev/core, nothing else
+src/dev/reg   registers, doorbells, the CP        names src/dev/core, nothing else
+src/dev/pci   config space, BARs, interrupts      names src/dev/core, nothing else
+src/dev/core  what the device is                  names nothing in src/dev
 ```
 
-`dev/core` is what the device actually is, so identity, memory, queues, events
+`src/dev/core` is what the device actually is, so identity, memory, queues, events
 and the translation on the AMD side, and the NoC on the Tenstorrent one. The
 levels above it are just ways of getting at that state, and an ioctl and a
 register write that mean the same thing meet there or not at all. Nothing

@@ -31,7 +31,7 @@ Don't fold them into each other, and don't describe them as directories.
 - **Lingua**, in `src/ir`, is the one IR in the middle. Front ends lower into
   it and back ends emit from it, and it never learns which vendor is on either
   side. `make layers` fails the build if anything tries.
-- **Palare**, in `src/dev/ioc`, `dev/reg`, `dev/pci` and `dev/core`, goes the
+- **Palare**, in `src/dev/ioc`, `src/dev/reg`, `src/dev/pci` and `src/dev/core`, goes the
   other way and presents as hardware, so ROCm's own runtime and the real amdgpu
   driver run against a card that isn't there. It is named after the old
   spelling of Polari. It was called Passing first, which is why the library is

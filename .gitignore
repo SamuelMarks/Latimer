@@ -2,11 +2,8 @@
 *.d
 *.exe
 obj/
-millicode
 *.cmi
 *.cmx
-gen/mcgen
-gen/mcgen.exe
 nvcuda.dll
 libcuda.so.1
 hsa-runtime64.dll
