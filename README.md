@@ -148,12 +148,6 @@ The logo itself contains poems in two old languages. Isidore of Seville asked *u
 - Tenstorrent who provided a Blackhole accelerator 
 - My friends, family and wonderful colleagues who cared about me enough to listen to me rambling on about sweeping opcode lists.
 
-## Where this is going
-
-- Palare all the way down, with an unmodified ROCm stack running ggml on it with no AMD card in the machine.
-- Level four in front of the real amdgpu driver. Config space, BARs and MSI-X are modelled and tested, and next they get presented to the driver.
-- Whole waves in vector registers by default. `LT_OPT=wide` already does it on x86-64 with AVX-512, and the other hosts are next.
-- Proper abend dumps for real GPU faults, by replaying the faulting launch on the CPU and stopping at the exact lane and instruction.
 
 ## On Reverse Engineering
 
