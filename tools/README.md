@@ -11,7 +11,7 @@ whole list.
 
 | | |
 |---|---|
-| `latimer` | run a program against Latimer's shim instead of the vendor's |
+| `latimer` | run a program against Latimer's shim instead of the vendor's, and reach the rest by a word (`latimer doctor`, `latimer run`) |
 | `ltrun` | one kernel, one command, one answer, on whatever host is here |
 | `ltdemo` | a CUDA driver API program that owns none of Latimer |
 
